@@ -51,6 +51,8 @@ Azure 상세 그림용 공식 아이콘 10개만 예외로 둔다. `assets/azure
 
 Azure 제품 노드는 Mermaid의 `img: "assets/azure-icons/aks.svg"`, `h: 48`, `constraint: "on"` 형식을 쓴다. 빌드할 때만 로컬 공식 SVG를 data URI로 넣으므로 완성된 그림은 외부 아이콘 서버나 상대 이미지 경로에 의존하지 않는다. 아이콘 비율은 유지하고 제품명은 옆에 적는다. 출처와 허용된 문서용 사용 범위는 [그림 페이지](architecture-diagrams.html#icon-sources)에 기록했다.
 
+두 Azure 상세도는 중첩 경계가 겹쳐 보였던 기본 배치 대신 블록 안에 `layout: dagre`와 줄 너비를 명시했다. 레이아웃을 바꿀 때는 렌더 성공만 보지 말고, 서브넷/namespace가 부모 경계 안에 들어가는지와 관리형 종단점이 VNet 밖에 남는지를 실제 SVG에서 확인한다.
+
 빌드는 원본을 고치지 않고 `_rendered`에 페이지와 그림을 만든다. 이 폴더와 `node_modules`는 게시 원본이 아니며 동기화하지 않는다. Jekyll은 생성된 폴더만 읽고 웹에는 그림과 작은 확대 도구를 올린다. 별도 유료 다이어그램 서비스나 외부 렌더링 API는 쓰지 않는다. 공개 러너 실행과 별개로 기존 비공개 원본의 동기화 사용량, artifact·캐시의 비용 조건은 남는다.
 
 Ubuntu의 AppArmor와 충돌하는 다운로드 Chrome 대신 Ubuntu 24.04 러너에 설치된 Chrome을 지정하고 버전을 로그에 남긴다. 샌드박스를 끄거나 호스트 보안 정책을 완화하지 않는다. 러너의 Chrome이 없거나 실행되지 않으면 빌드도 실패한다.

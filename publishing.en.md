@@ -51,6 +51,8 @@ The bilingual [architecture drawings](architecture-diagrams.en.html) have `diagr
 
 Azure product nodes use Mermaid's `img: "assets/azure-icons/aks.svg"`, `h: 48`, `constraint: "on"` syntax. Only during the build, local official SVGs are embedded as data URIs, making completed drawings independent of icon servers or relative image URLs. Preserve aspect ratio and show the product name beside its icon. Sources and permitted documentation use are recorded on the [diagram page](architecture-diagrams.en.html#icon-sources).
 
+Both Azure details explicitly set `layout: dagre` and wrapping width inside their blocks because the default layout let nested boundaries overlap. Before changing layout, verify actual SVG subnet/namespace containment and that managed endpoints remain outside the VNet; successful rendering alone is insufficient.
+
 The build leaves sources unchanged and writes pages/images to `_rendered`. That directory and `node_modules` are not authoring inputs and are not synchronized. Jekyll reads only the generated directory; the website receives drawings and a small zoom viewer. No paid diagram service or external rendering API is used. Existing private-source sync usage and artifact/cache billing conditions remain separate from public runner execution.
 
 To avoid Ubuntu AppArmor conflicts with downloaded Chrome, the build explicitly uses Chrome installed on the Ubuntu 24.04 runner and logs its version. It does not disable the sandbox or weaken host policy. Missing or unusable runner Chrome fails the build.

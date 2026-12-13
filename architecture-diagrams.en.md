@@ -115,6 +115,12 @@ Boxes distinguish the PC, Azure service area, VNet and subnets. The outer Azure 
 - N03 and N04 are **logical flows inside N02's VPN tunnel**. Direct PC lines do not expose DNS or the PE to the Internet.
 
 ```mermaid
+---
+config:
+  layout: dagre
+  flowchart:
+    wrappingWidth: 220
+---
 flowchart TB
   subgraph PCBOUND["Operator PC · outside Azure · trusted local session"]
     PC["R01 Operator<br/>Azure CLI / kubectl / port-forward"]
@@ -138,14 +144,12 @@ flowchart TB
         NODES["R06 AKS nodes / system and game pools<br/>Overlay / Cilium / kubelet managed identity"]
       end
     end
-    subgraph MANAGED["Azure managed services outside the VNet · endpoints differ"]
-      LB@{ img: "assets/azure-icons/load-balancer.svg", label: "R15 Standard Load Balancer<br/>Public outbound SNAT / not a subnet VM", h: 48, constraint: "on" }
-      API@{ img: "assets/azure-icons/aks.svg", label: "R05 AKS API / public HTTPS<br/>Approved public IP /32 / Entra + K8s RBAC", h: 48, constraint: "on" }
-      VAULT@{ img: "assets/azure-icons/vault.svg", label: "R08 Azure Key Vault<br/>Public access Disabled / data RBAC", h: 48, constraint: "on" }
-      ACR@{ img: "assets/azure-icons/acr.svg", label: "R07 ACR Basic / authenticated public endpoint<br/>Kubelet: AcrPull / admin and anonymous off", h: 48, constraint: "on" }
-      LOGS@{ img: "assets/azure-icons/logs.svg", label: "R16 Log Analytics / DCR and DCRA<br/>Public ingestion/query / Entra and RBAC", h: 48, constraint: "on" }
-      ZONE@{ img: "assets/azure-icons/dns-zone.svg", label: "R03 Private DNS zone<br/>privatelink.vaultcore.azure.net", h: 48, constraint: "on" }
-    end
+    LB@{ img: "assets/azure-icons/load-balancer.svg", label: "R15 Standard Load Balancer<br/>Public outbound SNAT", h: 48, constraint: "on" }
+    API@{ img: "assets/azure-icons/aks.svg", label: "R05 AKS API / public /32<br/>Entra + K8s RBAC", h: 48, constraint: "on" }
+    VAULT@{ img: "assets/azure-icons/vault.svg", label: "R08 Azure Key Vault<br/>Public Disabled / RBAC", h: 48, constraint: "on" }
+    ACR@{ img: "assets/azure-icons/acr.svg", label: "R07 ACR Basic / public auth<br/>Kubelet: AcrPull", h: 48, constraint: "on" }
+    LOGS@{ img: "assets/azure-icons/logs.svg", label: "R16 Log Analytics<br/>Public ingest/query / RBAC", h: 48, constraint: "on" }
+    ZONE@{ img: "assets/azure-icons/dns-zone.svg", label: "R03 Private DNS zone<br/>privatelink.vaultcore.azure.net", h: 48, constraint: "on" }
   end
   PC -->|N01 TCP 443 / sign-in| ENTRA
   PC -->|N02 TCP 443 / OpenVPN| VPN
@@ -153,7 +157,7 @@ flowchart TB
   PC -->|N04 TCP 443 / inside VPN| PE
   NODES -->|N05 TCP 443 / CSI secret read| PE
   PE -->|N06 TCP 443 / Private Link| VAULT
-  PC -->|N07 TCP 443 / API and authenticated tunnel| API
+  PC -->|N07 TCP 443 / API + tunnel| API
   API -->|P01 via kubelet / next drawing| NODES
   NODES -->|N09 TCP 443 / image pull| ACR
   NODES -->|N10 TCP 443 / log ingestion| LOGS
@@ -164,7 +168,6 @@ flowchart TB
   style VNET fill:#eef7ff,stroke:#0078d4,stroke-width:3px
   style PENET fill:#f0fff4,stroke:#26713b,stroke-width:2px
   style NODENET fill:#f8fafc,stroke:#40536e,stroke-width:2px
-  style MANAGED fill:#fffaf0,stroke:#8a5a00
 ```
 
 Node NSG priority **190**, `DenyP2sToNodes`, denies the VPN pool to nodes; priority **200** keeps Internet inbound denied. The PE subnet enables NSG policies, allows nodes/P2S TCP 443, then denies other inbound. In contrast, this template attaches no NSG to GatewaySubnet or the DNS inbound subnet. **Private DNS does not mean only one operator can query it.**
@@ -179,11 +182,17 @@ Node-pool boxes describe placement; namespaces describe Kubernetes logical scope
 CSI runs as DaemonSets on nodes in both pools, so it is grouped in a shared area. Key Vault does not run inside the GameServer Pod, and the game process does not log in to the vault using a password. R numbers beside products match the [access table](#access).
 
 ```mermaid
+---
+config:
+  layout: dagre
+  flowchart:
+    wrappingWidth: 220
+---
 flowchart TB
-  API@{ img: "assets/azure-icons/aks.svg", label: "R05 AKS API / managed control plane<br/>Entra or ServiceAccount JWT + K8s RBAC", h: 48, constraint: "on" }
+  API@{ img: "assets/azure-icons/aks.svg", label: "R05 AKS API / managed<br/>Entra or SA JWT + RBAC", h: 48, constraint: "on" }
   subgraph CLUSTER["AKS nodes / Azure CNI Overlay and Cilium / no Internet game ingress"]
     subgraph SYSTEM["system node pool / system taint"]
-      AG["R10 Agones controller / extensions<br/>Dedicated SA / chart cluster-management RBAC<br/>Internal health HTTP 8080 / webhook TLS 8081"]
+      AG["R10 Agones controller/extensions<br/>Dedicated SA / cluster RBAC<br/>Health 8080 / TLS webhook 8081"]
     end
     subgraph GAME["game node pool / workload=game taint"]
       KUBE["R06 kubelet / node agent<br/>API management path / not publicly exposed"]
@@ -201,11 +210,11 @@ flowchart TB
       end
     end
     subgraph SHARED["kube-system / CSI DaemonSets on nodes in both pools"]
-      CSI["R09 Secrets Store CSI + Azure provider<br/>Version-pinned secret / projected SA token"]
+      CSI["R09 CSI + Azure provider<br/>Pinned version / projected SA token"]
     end
   end
   ID@{ img: "assets/azure-icons/identity.svg", label: "R09 game-admission managed identity<br/>Key Vault Secrets User / single-secret scope", h: 48, constraint: "on" }
-  ENTRA["Microsoft Entra token endpoint<br/>Validates AKS OIDC issuer / subject / audience"]
+  ENTRA["Microsoft Entra token endpoint<br/>Validates AKS OIDC federation"]
   VAULT@{ img: "assets/azure-icons/vault.svg", label: "R08 Key Vault / through PE<br/>Operator: Secrets Officer / game: Secrets User", h: 48, constraint: "on" }
   API -->|P01 TCP 10250 / logical kubelet path| KUBE
   KUBE -->|P01 tunnel destination TCP 7654| APP
@@ -217,7 +226,7 @@ flowchart TB
   CSI -->|P07 HTTPS 443 / N05 and N06 PE path| VAULT
   SVC -->|P08 TCP 80 to 3000 / HTTP| LOBBY
   KUBE -->|P09 TCP 3000 / health probe| LOBBY
-  SA ---|C03 issuer + subject + audience federation| ID
+  SA ---|C03 OIDC federation| ID
   ID ---|C04 single-secret read role| VAULT
   CSI ---|C05 synchronization controller supplies| SECRET
   SECRET ---|C06 environment injection at startup| APP

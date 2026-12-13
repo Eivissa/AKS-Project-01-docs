@@ -115,6 +115,12 @@ flowchart TD
 - N03·N04는 **N02 VPN 터널 안의 논리 흐름**이다. 그림에서 PC와 직접 이어졌다고 인터넷에 DNS/PE를 노출한 것이 아니다.
 
 ```mermaid
+---
+config:
+  layout: dagre
+  flowchart:
+    wrappingWidth: 220
+---
 flowchart TB
   subgraph PCBOUND["운영자 PC · Azure 밖 · 신뢰된 로컬 세션"]
     PC["R01 운영자<br/>Azure CLI · kubectl · port-forward"]
@@ -138,14 +144,12 @@ flowchart TB
         NODES["R06 AKS 노드 · system / game 풀<br/>Overlay / Cilium · kubelet 관리 ID"]
       end
     end
-    subgraph MANAGED["VNet 밖의 Azure 관리형 서비스 · 각 접속 경로는 별도"]
-      LB@{ img: "assets/azure-icons/load-balancer.svg", label: "R15 Standard Load Balancer<br/>공용 outbound SNAT · 서브넷의 VM이 아님", h: 48, constraint: "on" }
-      API@{ img: "assets/azure-icons/aks.svg", label: "R05 AKS API · 공용 HTTPS<br/>승인 공인 IP /32 · Entra + K8s RBAC", h: 48, constraint: "on" }
-      VAULT@{ img: "assets/azure-icons/vault.svg", label: "R08 Azure Key Vault<br/>공용 접근 Disabled · 데이터 RBAC", h: 48, constraint: "on" }
-      ACR@{ img: "assets/azure-icons/acr.svg", label: "R07 ACR Basic · 인증된 공용 종단점<br/>kubelet: AcrPull · admin/anonymous 끔", h: 48, constraint: "on" }
-      LOGS@{ img: "assets/azure-icons/logs.svg", label: "R16 Log Analytics · DCR/DCRA<br/>공용 수집/조회 · Entra/RBAC", h: 48, constraint: "on" }
-      ZONE@{ img: "assets/azure-icons/dns-zone.svg", label: "R03 Private DNS zone<br/>privatelink.vaultcore.azure.net", h: 48, constraint: "on" }
-    end
+    LB@{ img: "assets/azure-icons/load-balancer.svg", label: "R15 Standard Load Balancer<br/>공용 outbound SNAT", h: 48, constraint: "on" }
+    API@{ img: "assets/azure-icons/aks.svg", label: "R05 AKS API · 공용 /32<br/>Entra + K8s RBAC", h: 48, constraint: "on" }
+    VAULT@{ img: "assets/azure-icons/vault.svg", label: "R08 Azure Key Vault<br/>Public Disabled · RBAC", h: 48, constraint: "on" }
+    ACR@{ img: "assets/azure-icons/acr.svg", label: "R07 ACR Basic · 공용 인증<br/>kubelet: AcrPull", h: 48, constraint: "on" }
+    LOGS@{ img: "assets/azure-icons/logs.svg", label: "R16 Log Analytics<br/>공용 수집/조회 · RBAC", h: 48, constraint: "on" }
+    ZONE@{ img: "assets/azure-icons/dns-zone.svg", label: "R03 Private DNS zone<br/>privatelink.vaultcore.azure.net", h: 48, constraint: "on" }
   end
   PC -->|N01 TCP 443 · 로그인| ENTRA
   PC -->|N02 TCP 443 · OpenVPN| VPN
@@ -164,7 +168,6 @@ flowchart TB
   style VNET fill:#eef7ff,stroke:#0078d4,stroke-width:3px
   style PENET fill:#f0fff4,stroke:#26713b,stroke-width:2px
   style NODENET fill:#f8fafc,stroke:#40536e,stroke-width:2px
-  style MANAGED fill:#fffaf0,stroke:#8a5a00
 ```
 
 노드 NSG의 `DenyP2sToNodes` 우선순위 **190**이 VPN pool → nodes를 차단하고, **200**의 Internet inbound deny를 유지한다. PE 서브넷은 NSG 정책을 켜고 nodes/P2S의 TCP 443 허용 뒤 다른 inbound를 차단한다. 반대로 GatewaySubnet과 DNS inbound 서브넷에는 이 템플릿의 NSG가 없다. **사설 DNS라는 이유만으로 운영자 한 명만 질의할 수 있는 것은 아니다.**
@@ -179,11 +182,17 @@ flowchart TB
 CSI는 양쪽 풀의 노드에서 동작하는 DaemonSet이므로 공통 영역에 묶었다. GameServer Pod 안에 Key Vault가 있거나, 게임 프로세스가 직접 Vault 비밀번호로 로그인하는 구조가 아니다. 각 제품 아이콘 옆 R 번호는 [접근·권한 표](#access)에 대응한다.
 
 ```mermaid
+---
+config:
+  layout: dagre
+  flowchart:
+    wrappingWidth: 220
+---
 flowchart TB
-  API@{ img: "assets/azure-icons/aks.svg", label: "R05 AKS API · 관리형 제어 영역<br/>Entra / ServiceAccount JWT + K8s RBAC", h: 48, constraint: "on" }
+  API@{ img: "assets/azure-icons/aks.svg", label: "R05 AKS API · 관리형<br/>Entra / SA JWT + RBAC", h: 48, constraint: "on" }
   subgraph CLUSTER["AKS 노드 · Azure CNI Overlay / Cilium · 인터넷 게임 Ingress 없음"]
     subgraph SYSTEM["system 노드 풀 · 시스템 taint"]
-      AG["R10 Agones controller / extensions<br/>전용 SA · chart의 클러스터 관리 RBAC<br/>내부 health HTTP 8080 · webhook TLS 8081"]
+      AG["R10 Agones 제어기/extensions<br/>전용 SA · 클러스터 관리 RBAC<br/>health 8080 · TLS webhook 8081"]
     end
     subgraph GAME["game 노드 풀 · workload=game taint"]
       KUBE["R06 kubelet · 노드 에이전트<br/>API 관리 경로 · 외부 공개 아님"]
@@ -201,11 +210,11 @@ flowchart TB
       end
     end
     subgraph SHARED["kube-system · 양쪽 풀의 노드별 CSI DaemonSet"]
-      CSI["R09 Secrets Store CSI + Azure provider<br/>버전 고정 secret · projected SA 토큰 사용"]
+      CSI["R09 CSI + Azure provider<br/>고정 버전 · projected SA 토큰"]
     end
   end
   ID@{ img: "assets/azure-icons/identity.svg", label: "R09 game-admission 관리 ID<br/>Key Vault Secrets User · 단일 secret 범위", h: 48, constraint: "on" }
-  ENTRA["Microsoft Entra 토큰 종단점<br/>AKS OIDC issuer / subject / audience 검증"]
+  ENTRA["Microsoft Entra 토큰 종단점<br/>AKS OIDC 연합 검증"]
   VAULT@{ img: "assets/azure-icons/vault.svg", label: "R08 Key Vault · PE 경유<br/>운영자 Secrets Officer / 게임 Secrets User", h: 48, constraint: "on" }
   API -->|P01 TCP 10250 · 논리적 kubelet 경로| KUBE
   KUBE -->|P01 터널 목적지 TCP 7654| APP
@@ -217,7 +226,7 @@ flowchart TB
   CSI -->|P07 HTTPS 443 · N05/N06 PE 경로| VAULT
   SVC -->|P08 TCP 80 → 3000 · HTTP| LOBBY
   KUBE -->|P09 TCP 3000 · health probe| LOBBY
-  SA ---|C03 issuer + subject + audience 연합| ID
+  SA ---|C03 OIDC 연합| ID
   ID ---|C04 단일 secret 읽기 역할| VAULT
   CSI ---|C05 동기화 컨트롤러가 공급| SECRET
   SECRET ---|C06 시작 시 환경 변수 주입| APP
