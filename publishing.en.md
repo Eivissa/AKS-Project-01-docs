@@ -49,6 +49,8 @@ The bilingual [architecture drawings](architecture-diagrams.en.html) have `diagr
 
 The build leaves sources unchanged and writes pages/images to `_rendered`. That directory and `node_modules` are not authoring inputs and are not synchronized. Jekyll reads only the generated directory; the website receives drawings and a small zoom viewer. No paid diagram service or external rendering API is used. Existing private-source sync usage and artifact/cache billing conditions remain separate from public runner execution.
 
+To avoid Ubuntu AppArmor conflicts with downloaded Chrome, the build explicitly uses Chrome installed on the Ubuntu 24.04 runner and logs its version. It does not disable the sandbox or weaken host policy. Missing or unusable runner Chrome fails the build.
+
 Source deletions propagate. Destination `.git` is retained; unchanged content creates no extra publication commit. Direct public file edits are overwritten next sync. Issues, comments and Project state are not file-sync targets.
 
 ## Permissions and key rotation

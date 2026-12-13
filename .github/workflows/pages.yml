@@ -15,8 +15,11 @@ concurrency:
 jobs:
   build:
     if: github.repository == 'Eivissa/AKS-Project-01-docs'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
+    env:
+      PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
+      PUPPETEER_SKIP_DOWNLOAD: "true"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -25,6 +28,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
+      - name: Check runner-provided sandboxed Chrome
+        run: /usr/bin/google-chrome --version
       - name: Install locked diagram build dependencies
         run: npm ci
       - name: Install Korean diagram fonts
