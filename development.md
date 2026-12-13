@@ -13,6 +13,7 @@ lang: ko
 [AI와 작업한 이야기](ai-collaboration.html)는 이 글들 사이의 배경에 해당한다.
 
 구조부터 보고 싶다면 [아키텍처 그림](architecture-diagrams.html)에서 시작해도 된다.
+서버·클라이언트의 프로토콜 차이와 예측·보간 같은 동기화 기법은 [게임 통신](game-networking.html)에 그림과 함께 정리했다.
 
 ## 1. 게임을 설계하고 두 화면에서 실행하기
 

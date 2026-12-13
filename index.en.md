@@ -27,6 +27,7 @@ client share a TCP WebSocket/JSON protocol.
 
 - [Working with AI](ai-collaboration.en.html) tells the story behind the project.
 - For implementation details, choose a server or client article from the [component index](development.en.html).
+- [Game networking](game-networking.en.html) illustrates TCP/WSS layers, current messages and synchronization algorithms.
 - [The Azure journey](azure.en.html) follows the work after the local game.
 - [VPN, DNS and NRPT](troubleshooting.en.html) follows one connection problem through its separate causes.
 - [Documentation publishing](publishing.en.html) explains this site; the [public WBS](wbs.en.html) tracks the work.
