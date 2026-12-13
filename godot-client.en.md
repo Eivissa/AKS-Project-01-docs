@@ -8,13 +8,13 @@ lang: en
 
 [한국어](godot-client.html) · [Handbook](development.en.html)
 
-Baseline: **2026-12-13**. The project uses **Godot 4.7 / GDScript**; execution instructions use 4.7.2. Running the .NET editor distribution does not make this a C# project.
+The client uses Godot 4.7 and GDScript; the execution instructions use engine 4.7.2. Opening it in the .NET editor distribution still runs GDScript and does not require the C# SDK.
 
 ## The engine owns presentation and input
 
-Godot does not replace the game server. It handles connection/wait/play/results UI, WASD/arrows and authoritative-state rendering. Local movement cannot override server positions or scores.
+Godot handles connection, waiting, play and results screens, plus WASD/arrows. It draws final positions and scores from the server; movement on screen does not override them.
 
-The Node.js connection uses `WebSocketPeer` + JSON, not automatically compatible high-level Godot multiplayer RPC. The retained browser test UI is also distinct from a Godot web export.
+The existing Node.js protocol led to `WebSocketPeer` and JSON rather than Godot high-level multiplayer RPC. The retained browser test UI is a separate application, not a Godot web export.
 
 ## Scene/script boundaries
 
@@ -38,17 +38,11 @@ Never store a convenient token in a scene. Supply endpoint and credentials at ru
 
 Incoming packets have a 16KiB boundary; binary/invalid state is rejected and outgoing buffering is bounded. Assigning network data to GDScript variables does not establish safety.
 
-## Working with AI
+## Beyond running in the editor
 
-AI helps align engine APIs, existing messages and admission policy. Suggested prompt: “Check the installed engine, language and scenes first. Connect to the existing WebSocket server, separate gameplay keys from text-field focus, and never calculate authoritative scores locally.”
+`npm run test:godot` launches two real engine processes to check credential rejection, gameplay, matching results and replay. Node tests cannot cover that path. The executable configuration is in [local setup](local-development.en.html).
 
-A vague “use Godot multiplayer” instruction could introduce incompatible RPC. The user's engine choice and existing-server constraint matter.
-
-## Verification and distribution
-
-The existing `npm run test:godot` is written to launch two real engine processes and check authentication rejection, gameplay, matching results and replay. Reading it—or running only Node tests—does not establish Godot execution success. See [local setup](local-development.en.html).
-
-Separately assess layout, feel and fonts, then export for the target platform and test runtime credentials, certificates and reconnects on another PC. Web export, store publishing, signing and automatic updates are not claimed complete.
+Headless results still leave layout, fonts and feel to assess. Delivery means exporting for a target platform and testing runtime credentials, certificates and reconnects on another PC. Web export, store publishing, signing and automatic updates remain outside the completed scope.
 
 Official references checked **2026-12-13**: [Godot 4.7 WebSocket](https://docs.godotengine.org/en/4.7/tutorials/networking/websocket.html), [export](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_projects.html).
 

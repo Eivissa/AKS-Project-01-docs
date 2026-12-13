@@ -8,13 +8,11 @@ lang: en
 
 [한국어](browser-client.html) · [Handbook](development.en.html)
 
-Baseline: **2026-12-13**. This Vite/TypeScript test UI is not a Godot web export.
+The browser UI stayed after Godot was added. Two tabs make it easy to compare a shared room and inspect server messages without involving the engine. It is a Vite/TypeScript test client.
 
 ## Why retain it alongside Godot?
 
-Two tabs provide quick membership, input, state and error checks. They also help distinguish engine/scene problems from server-protocol problems. Adding Godot does not justify deleting an existing test tool.
-
-Canvas renders the arena; DOM elements present connection, clock, scores and winners. The client handles `welcome`, `room`, `state` and `error`; scoring authority stays on the server.
+Canvas draws the arena, while DOM elements show connection state, clock, scores and winners. It handles the same `welcome`, `room`, `state` and `error` flow as Godot, with scoring still on the server. An issue in only one client points toward presentation or engine code; one shared by both is a reason to inspect the protocol too.
 
 ## Browser versus native
 
@@ -25,7 +23,7 @@ Canvas renders the arena; DOM elements present connection, clock, scores and win
 | Origin | Browser supplies it; server checks exact allowlist | Origin is not authentication |
 | Delivery | HTTPS static UI + game WSS | Exported executable + game WSS |
 
-The browser WebSocket constructor does not offer arbitrary Authorization headers. The current test protocol therefore uses subprotocols. Do not move credentials into URL queries; also prevent sensitive-header capture by proxies or diagnostics. This is not a completed long-term user-session design.
+The difference appears in handshake headers: the browser constructor cannot set arbitrary Authorization headers, which led to subprotocols in the test protocol. Credentials stay out of URL queries, and proxies/diagnostics must not capture sensitive headers. Longer term, this needs [sessions and join tickets](identity.en.html).
 
 ## UI state and input
 
@@ -39,11 +37,7 @@ Default loopback development admits configured local Origins. Remote UI requires
 
 Vite's development server is a development tool. Remote delivery separately requires built assets, HTTPS, caching, environment-specific endpoints, error handling and policy review such as CSP.
 
-## AI collaboration and acceptance
-
-Suggested prompt: “Check browser/native WebSocket header differences and keep both UIs compatible. Do not put credentials in URLs or screen logs. Separate local development from remote deployment.”
-
-Verify matching membership, coins, scores and winners in two tabs, rejection of wrong Origin/token, disconnect and reconnect. Browser success is not proof of Godot, remote WSS or deployed UI success.
+Compare membership, coins, scores and winners in two tabs, then wrong Origin/token rejection, disconnect and reconnect. Godot and remote WSS still need their own checks. This UI is not a Godot web export.
 
 Official reference checked **2026-12-13**: [MDN WebSocket API and buffering limitations](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket).
 

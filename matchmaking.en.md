@@ -8,7 +8,7 @@ lang: en
 
 [한국어](matchmaking.html) · [Handbook](development.en.html)
 
-Baseline: **2026-12-13**. Separate SDK integration, operator testing and future automated user flows.
+Finding people to play together and finding a server to run their match are different jobs. Agones helps with the second, not with building our queue, accounts or tickets.
 
 ## Matching is not allocation
 
@@ -45,11 +45,7 @@ Fleet size, ready buffer and node capacity differ. More servers can remain Pendi
 
 Before updates/scale-down, block new allocation/admission and establish zero active matches and connections. Current health provides no such counters and no reliable draining API exists. Without evidence of emptiness, do not delete servers merely to proceed. PDBs cannot prevent every forced interruption.
 
-## AI collaboration and verification
-
-Suggested prompt: “Distinguish Ready, Allocated and actual gameplay. Do not call manual allocation automated matching. Design duplicate, exhaustion and active-match shutdown checks separately.”
-
-Record resource acceptance → real Pod → SDK readiness → allocation response → protected connection → match → results → approved empty-server cleanup. Preserve distinct failure evidence; documentation does not guarantee autoscaling or uninterrupted operation.
+The test record should follow resource acceptance, a real Pod, SDK readiness, allocation, protected admission, gameplay, results and approved empty-server cleanup. Keeping track of where that sequence stopped avoids confusing a partial run with tested autoscaling or uninterrupted operation.
 
 References checked **2026-12-13**: [Allocation specification](https://agones.dev/site/docs/reference/gameserverallocation/), [scheduling/autoscaling](https://agones.dev/site/docs/advanced/scheduling-and-autoscaling/).
 

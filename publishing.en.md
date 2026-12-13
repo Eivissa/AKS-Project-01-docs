@@ -8,11 +8,9 @@ lang: en
 
 [한국어](publishing.html) · [Handbook](development.en.html)
 
-Baseline: **2026-12-13**. Describes this site's actual publication design.
+I wanted to publish the development process without publishing the game code. A separate repository made Pages possible, but maintaining every article in two places would have been tedious.
 
-## A user constraint shaped the architecture
-
-Game code needed to stay private while development notes became public. A separate repository created a disclosure boundary but raised the user's concern about synchronizing every update. The solution was **one curated authoring folder in the source repository, automatically mirrored after checks/review**.
+The answer was to keep one authoring location: `public-docs` in the game source. Actions sends only reviewed public files to the documentation repository, where Jekyll builds the Pages site.
 
 ```text
 Private game source / public-docs
@@ -23,9 +21,9 @@ Public documentation repository
 HTTPS documentation website
 ```
 
-Neither game source nor private Git history is copied. The [GitHub-provided domain](https://eivissa.github.io/AKS-Project-01-docs/) needs no separate domain purchase.
+Game source and private Git history stay out of that path. The [GitHub-provided address](https://eivissa.github.io/AKS-Project-01-docs/) also meant there was no need to buy a domain.
 
-## Authoring sequence
+## Editing an article
 
 1. Define scope, acceptance and ownership in the [WBS](wbs.en.html).
 2. Edit Korean/English pages together in source `public-docs`. Articles are root Markdown files with `layout`, `title`, `lang` frontmatter.
@@ -57,11 +55,9 @@ Rotate through a new scoped key → destination public-key registration → sour
 
 Check boundary validation, destination checkout, push, Jekyll, Pages and actual URLs/cache in sequence. Fix/revert in the authoring source and republish, not only in the generated destination. Deleting a leaked secret from text is insufficient: revoke/rotate and follow incident handling.
 
-## AI collaboration, costs and limits
+## After the site is live
 
-Suggested prompt: “Keep one authoring source without copying game code/private history. Verify allowlists, deletion propagation, least privilege, no-change behavior and live Pages links.”
-
-Check plan-specific Pages eligibility and private-source Actions quotas/overages separately. Documentation HTTPS does not host game servers or provide WSS. Publishing issue-form files is not testing a signed-in user's form submission.
+Pages eligibility and private-source Actions quotas/overages still need separate checks. Documentation HTTPS does not host the game or provide WSS. Likewise, publishing an issue form is different from testing an actual signed-in submission.
 
 References checked **2026-12-13**: [Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages), [deploy keys](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys).
 

@@ -8,7 +8,7 @@ lang: en
 
 [한국어](persistence.html) · [Handbook](development.en.html)
 
-Baseline: **2026-12-13**. **Matches are in memory; no database or durable result store is implemented.**
+The server currently holds a match in memory. Results appear on screen, but there is no match history to query after a restart. A database and durable results are still future work.
 
 ## Different lifetimes need different treatment
 
@@ -29,7 +29,7 @@ This is requirements classification, not an existing schema. PostgreSQL or anoth
 
 ## Applying a result exactly once
 
-Network retries are normal. Identify submissions by match ID; repeats of the same result must not double-count, while conflicting results must surface as errors. Returning “saved” alone does not solve this.
+A result might be stored just before its response is lost, prompting a retry. Match IDs need to identify that duplicate so a win is not counted twice. The same result should apply once; a different result with the same ID should surface a conflict.
 
 Use the chosen store's atomic mechanisms, such as transactions and uniqueness constraints, and authorize authoritative game servers—not submitted client scores. Define whether failed persistence must block retirement or match completion.
 
@@ -39,11 +39,7 @@ Test restored result queries, deduplication and permissions, not just backup con
 
 Leaderboards, history, rewards and payments depend on authoritative results and abuse policy. The prototype score UI does not implement them.
 
-## AI collaboration and acceptance
-
-Suggested prompt: “Separate memory state, durable results and operational logs. Design duplicate, conflicting, concurrent and failed submissions around match IDs. Leave database choice/provisioning for separate approval.”
-
-Acceptance needs real writes/reads, single application of retries, conflict rejection, interrupted recovery and backup restoration. This design article did not execute persistence or recovery tests.
+Once implemented, this needs real writes/reads, single application of retries, conflict and concurrent-submission checks, failed writes, interrupted recovery and backup restoration. Persistence and recovery tests have not been run yet.
 
 Concept reference checked **2026-12-13**: [PostgreSQL transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html), not an adoption decision.
 

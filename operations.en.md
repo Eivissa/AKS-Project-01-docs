@@ -8,7 +8,7 @@ lang: en
 
 [한국어](operations.html) · [Handbook](development.en.html)
 
-Baseline: **2026-12-13**. Operating guidance, not newly executed monitoring, load, recovery or billing verification.
+After a game runs once, different questions remain: where to look when access fails, how to update a server with a match on it, and which resources still cost money while nobody plays.
 
 ## What to observe
 
@@ -46,11 +46,9 @@ Use an actual, separately approved inventory to remove consumers, workloads, clu
 
 Recheck retained disks, IPs, registry/log resources and delayed charges. Backup/soft-delete configuration does not establish immediate erasure or successful recovery; test restored access, data and connectivity.
 
-## AI collaboration and operational acceptance
+## Before real operation
 
-Suggested prompt: “Separate known evidence from unknowns. Prepare active-match, rollback, residual-cost and restore checks. Do not change or delete resources before separate approval.”
-
-Production gates include measured concurrent rooms/latency/load, alert delivery, node failure, result recovery, credential rotation and empty-server updates. Website publication does not satisfy those gates.
+Concurrent rooms, connection latency, load, alert delivery, node failure, result recovery, credential rotation and empty-server updates still need measurement. These are operating notes, not a fresh monitoring, load, recovery or billing test run.
 
 References checked **2026-12-13**: [Azure Monitor for Kubernetes](https://learn.microsoft.com/en-us/azure/azure-monitor/containers/kubernetes-monitoring-overview), [AKS cost optimization](https://learn.microsoft.com/en-us/azure/aks/best-practices-cost), [budget/alert behavior](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets).
 

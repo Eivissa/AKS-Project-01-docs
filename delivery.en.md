@@ -8,7 +8,7 @@ lang: en
 
 [한국어](delivery.html) · [Handbook](development.en.html)
 
-Baseline: **2026-12-13**. Build definitions and recorded image work are not a completed product release.
+Moving the game to Azure does not produce every deliverable at once. Server images, the client a player receives and these articles are built differently.
 
 ## Separate deliverables
 
@@ -43,11 +43,7 @@ Track previous digests, configuration, Secret versions and schema compatibility.
 
 Godot needs target export templates, packaging, signing, installation/update review and testing on another PC. Browser delivery needs HTTPS hosting, WSS and exact Origin tests. Never embed long-lived credentials in either artifact.
 
-## AI collaboration and acceptance
-
-Suggested prompt: “Separate server images, Godot executables, browser UI and docs. Trace build source to deployed digest, and identify unexecuted scanning, rollback or remote tests.”
-
-Check exact artifacts, real pulls, environment, function and failures—not just green workflows. Record build-only success as build-only evidence.
+A green workflow is a starting point. Trace the reviewed source through the image to the real pull and runtime behavior. If only the build was checked, record that; if a match ran, record its route and rejection tests too. That makes the result useful when returning to it later.
 
 References checked **2026-12-13**: [Docker multi-stage builds](https://docs.docker.com/build/building/multi-stage/), [Godot export](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_projects.html).
 

@@ -8,21 +8,19 @@ lang: en
 
 # The Azure journey
 
-Written and official references checked: **2026-12-13**.
-This article explains the project's sequence and verification gates, not a
-claim that every feature is complete or a live cluster query. Actual subscriptions,
-resource names, addresses, permissions and operational logs are not published.
+After the local game came the move to Azure. Uploading an image was only part
+of it: nodes, a registry, networking, identities and secret access had to line up.
 
-## Configuration proceeds through user approval
+## Decide what changes before running the command
 
-AI helps identify resources, dependencies, supported combinations and commands,
-and interpret outcomes. The user approves subscription, region, cost, boundaries
-and each write scope. “Continue” is not unlimited resource-change authorization.
+AI helped connect resources, dependencies, supported combinations, commands and
+their results. Actual changes followed checks and approval of the subscription,
+region, cost and scope. Asking about the next step was different from authorizing it.
 
-Local game → image → infrastructure → access → secrets → Agones → workloads →
-restricted match → remote TLS → full service are different deliverables.
-Some preparation can overlap, but execution has dependencies: actual pulls need
-both a provisioned ACR and a published image.
+The work spans game code, images, infrastructure, access, secrets, Agones,
+workloads, restricted gameplay and remote TLS. This is not a list of completed
+features. Some preparation overlaps, but real pulls, for example, require both
+ACR and a published image.
 
 ## 1. Fix target, cost and support boundaries
 
@@ -90,10 +88,9 @@ Multiple replicas on one node do not establish node-failure tolerance.
 
 ## 7. Test allocation, admission and a bounded match
 
-A separately approved allocation with a loopback-only tunnel tests a path
-without exposing Internet ingress. Verify missing/wrong tokens with real
-responses such as HTTP 401, not timeouts. Connect two Godot windows with valid
-credentials and check shared room/play.
+The match test was limited to one approved allocation and a loopback-only tunnel,
+without Internet ingress. Missing/wrong tokens returned HTTP 401; valid
+credentials allowed two Godot windows to share the room and match.
 
 Reviewed operational records include real workloads/CSI, tunneled health/401
 checks, two Godot windows, a server match-start record and user-observed result
@@ -116,15 +113,11 @@ Then verify user login/sessions, single-use tickets, automatic allocation,
 durable results, match-aware shutdown, load, node failure, recovery and cost.
 See [operations](operations.en.html).
 
-## AI request pattern and limits
-
-Suggested prompt: “List prerequisites, expected changes, success/failure evidence
-and approval scope for this stage. Do not substitute dry-run, Ready, allocation,
-gameplay or remote WSS for each other.”
-
-This documentation pipeline does not sign into Azure or create resources.
-Recheck actual subscription, commands, prices and state before execution.
-Website HTTPS is not game-server WSS.
+This account uses code, work records and references from **2026-12-13**, with
+actual subscriptions, resource names, addresses, permissions and raw logs left
+out. It is not a current cluster query; recheck targets, commands, prices and
+state before another run. Publishing these docs does not change Azure, and the
+website's HTTPS is separate from game WSS.
 
 ## Official references
 

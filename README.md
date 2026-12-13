@@ -2,10 +2,9 @@
 
 [한국어](README_KR.md)
 
-Public documentation for an AI-assisted multiplayer game and its Azure journey.
-The user defines goals, questions, constraints and approvals; AI helps investigate,
-implement, verify and document. This is a generated documentation repository,
-not the game source.
+Notes from building a small multiplayer game and moving it to Azure: choosing
+Godot, working through VPN DNS problems and finding useful ways to work with AI.
+This repository is the automatically published documentation site, not the game source.
 
 - [Read the website](https://eivissa.github.io/AKS-Project-01-docs/)
 - [How we worked with AI](https://eivissa.github.io/AKS-Project-01-docs/ai-collaboration.en.html)

@@ -8,43 +8,36 @@ lang: en
 
 # Building a multiplayer game and Azure environment with AI
 
-AKS Multiplayer Lab explores a small game and Azure operations through a cycle
-of **user goals, questions, constraints and approvals, followed by AI-assisted
-implementation and verification**. It explains decisions and evidence, not just
-generated code.
+These are notes on building a small multiplayer game and running it on Azure.
+The work ranges from Godot and a Node.js server to VPN DNS, AKS deployment and
+this website, with an AI assistant helping along the way.
 
-This website publishes **deliberately authored public
-documentation only**, not game source, internal operations documents, account
-information or credentials.
+The articles cover choices and sticking points as well as results. Game source
+and internal operational material remain private; the explanations here were
+written separately for publication.
 
-## What are we building?
+## A 60-second coin game
 
 Two to eight players collect coins in a room during a 60-second match. Clients
 send movement directions; the server decides positions, coin collection, scores,
 match completion and winners. The Godot/GDScript game client and browser test
 client share a TCP WebSocket/JSON protocol.
 
-## Reading order
+## Where to start
 
-1. **[How we collaborated with AI](ai-collaboration.en.html)**: interactions that changed the design and each participant's responsibilities.
-2. **[Detailed component handbook](development.en.html)**: individual chapters from design through servers, Godot, browser, identity, data and operations.
-3. [Azure configuration gates](azure.en.html): infrastructure, access, secrets, images, Agones and matches.
-4. [VPN/DNS/NRPT case study](troubleshooting.en.html): why “connected” is not successful access.
-5. [Automated documentation publication](publishing.en.html) and [public WBS](wbs.en.html): authoring through verified web delivery.
+- [Working with AI](ai-collaboration.en.html) tells the story behind the project.
+- For implementation details, choose a server or client article from the [component index](development.en.html).
+- [The Azure journey](azure.en.html) follows the work after the local game.
+- [VPN, DNS and NRPT](troubleshooting.en.html) follows one connection problem through its separate causes.
+- [Documentation publishing](publishing.en.html) explains this site; the [public WBS](wbs.en.html) tracks the work.
 
-## Implementation versus goals
+## Still a work in progress
 
 The local match prototype and lobby health endpoint exist. User login, automatic
-matchmaking, persistent results and production match lifecycle handling remain
-separate development and verification tasks. Provisioned infrastructure is not
-proof of a working game service.
+matchmaking, durable results and production match lifecycle handling remain
+unfinished. Articles distinguish current code, recorded runs and future work.
+AI helped with development; this is not an implemented in-game generative AI system.
 
-Chapters explain responsibilities, flows, decisions, suggested AI requests,
-verification and limitations. Suggested prompts are not historical quotations;
-past execution records are distinguished from newly run checks. AI means
-development assistance, not implemented in-game generative AI.
-
-HTTPS protects **documentation browsing**, not game WSS or proof of an
-AKS-hosted match. Reference/implementation baseline: **2026-12-13**.
-No measured time/cost-saving percentage or complete commercial-game feature
-set is claimed.
+This is a documentation site, not a game connection page. Its HTTPS is separate
+from game-server WSS. Records and references are dated **2026-12-13**;
+time or cost savings from AI were not measured.

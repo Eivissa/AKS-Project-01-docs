@@ -8,7 +8,7 @@ lang: en
 
 [한국어](identity.html) · [Handbook](development.en.html)
 
-Baseline: **2026-12-13**. **User login, sessions and single-use tickets are unimplemented design work.** Restricted AKS verification was prioritized first.
+The current tests use a shared token in a restricted environment. The choice was to establish the AKS game path before adding user login. Accounts, sessions and single-use join tickets are still unimplemented.
 
 ## Four different questions
 
@@ -19,7 +19,7 @@ Baseline: **2026-12-13**. **User login, sessions and single-use tickets are unim
 | Service session | How is login maintained? | Expiry, revocation, secure storage |
 | Join ticket | May this user enter this match/server now? | Target, expiry, single consumption |
 
-Google user login, Entra operator login and GitHub Actions Azure OIDC are separate trust relationships. Configuring one does not implement the others.
+The same vocabulary appears in several places: Google user login, Entra operator login and Actions Azure OIDC. They are separate trust relationships; configuring one does not create the others.
 
 ## What the shared token actually provides
 
@@ -43,11 +43,7 @@ A future ticket needs user identity, match/server audience, expiry, unique ident
 
 Define cancellation, server reassignment, reconnects, clock skew, consumed tickets and key rotation. Do not treat a provider ID token as an unlimited game admission credential.
 
-## AI collaboration and acceptance
-
-Suggested prompt: “Separate operator, user and CI identity. State what the shared token does not provide. Split provider verification, sessions and single-use tickets into independently testable work.”
-
-Acceptance requires actual checks for wrong issuer/audience, expiry, revocation, replay, concurrent consumption and blocked accounts—not only successful login. This article did not implement them or configure a provider console.
+Implementation will need checks for wrong issuer/audience, expiry, revocation, replay, concurrent consumption and blocked accounts alongside successful login. This is the design for that work, not a record of completed provider configuration or integration.
 
 Official reference checked **2026-12-13**: [Server verification of Google ID tokens](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token). Its web flow is not automatically a native flow.
 

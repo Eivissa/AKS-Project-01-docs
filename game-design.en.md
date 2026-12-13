@@ -8,13 +8,13 @@ lang: en
 
 [한국어](game-design.html) · [Handbook](development.en.html)
 
-Baseline: **2026-12-13**. The implemented coin game is separate from future content production.
+The game is deliberately simple: join a room, collect coins and compare scores after 60 seconds. It supports 2–8 players, with shared winners in a tie.
 
 ## Start with one playable loop
 
-The loop is **wait → start → move and collect → results after 60 seconds → replay**. A room supports 2–8 players; ties can produce multiple winners. First establish a consistent loop on two screens, before prioritizing login screens or polished assets.
+Waiting, starting, collecting, results and replay form the backbone. That loop needs to agree on two screens before login screens or polished assets become useful.
 
-Write observable rules instead of “fun multiplayer”: who may start, capacity, mid-match admission and disconnected-player scoring. These become a shared contract for server, UI and tests.
+Even a small game needs answers about who can start, capacity, mid-match joins and departed players' scores. Writing those down keeps server, UI and tests from describing different games.
 
 ## Rules meet presentation
 
@@ -26,13 +26,13 @@ Write observable rules instead of “fun multiplayer”: who may start, capacity
 | Results | Clock, scores, winners/tie | Identical final results |
 | Disconnect/replay | Disconnect notice; fresh game | Departed scores retained; replay scores reset |
 
-These values describe current code; documentation authoring does not rebalance the game.
+These rules and values describe the current code.
 
 ## Prototype presentation is not finished content
 
-Simple shapes and UI demonstrate networking and adjudication. This is not a claim of completed characters, animation, sound effects, music, story or monetization.
+The current presentation uses simple shapes and UI to expose networking and scoring. Characters, animation, sound effects, music, story and monetization are not a finished content set.
 
-For each new asset, track original source, creator, license, modification/redistribution terms, attribution and target platforms. AI-generated material still needs rights and distribution review. No images, music or third-party assets were introduced by this documentation task.
+Adding assets means tracking source, creator, license, modification/redistribution terms, attribution and target platforms. AI-generated images or music need rights review too. No new assets were added while editing these articles.
 
 ## UI, accessibility and localization
 
@@ -40,15 +40,11 @@ Check names, borders and text alongside color when identifying a player or winne
 
 Bilingual website documentation does not establish localized game UI. Game translation, remappable controls, assistive-technology support and target-specific accessibility evaluation remain separate work.
 
-## Collaborating with AI
+## Correct rules are not the same as good play
 
-Suggested prompt: “Map user actions and authoritative decisions for each state of the 60-second coin game. Distinguish existing behavior from planned presentation. Preserve rules and produce a two-player acceptance scenario.”
+AI can help find ambiguous rules or missing screen states, but readability and feel need play feedback. Headless checks can establish scores and state without saying whether layout or music works.
 
-AI can expose ambiguous rules and missing states. Fun, feel and readability still need human play feedback.
-
-## Acceptance
-
-Check matching waiting/play/results/replay states, focus-loss stopping, recovery from errors, and score/tie presentation. Headless checks establish state behavior—not layout, music or play feel. Before distribution, verify asset rights, target performance, exported binaries and installation/update paths.
+Start with matching waiting/play/results/replay states, stopping on focus loss, recovery from errors and score/tie presentation. Distribution adds asset rights, target performance, exported binaries and installation/update paths.
 
 Official references checked **2026-12-13**: [Godot asset import](https://docs.godotengine.org/en/4.7/tutorials/assets_pipeline/import_process.html), [project export](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_projects.html).
 

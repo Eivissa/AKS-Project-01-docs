@@ -8,78 +8,59 @@ lang: en
 
 [한국어](ai-collaboration.html) · [Component handbook](development.en.html)
 
-Baseline: **2026-12-13**. AI here means a **conversational development assistant**, not an implemented generative NPC or in-game AI service.
+A small coin game still had quite a few pieces to connect. Making a character move was different from showing the same match on two screens. Running locally was different again from connecting through Azure.
 
-## The user directs; AI helps connect the pieces
+I used an AI assistant in VS Code throughout that work. Some conversations were about code; others were about unfamiliar terms, configuration choices or narrowing down an error. That is what AI-assisted development means here—not AI characters inside the game.
 
-Even a small multiplayer game connects rules, clients, networking, servers, identity, delivery and operations. This project used conversations with an AI assistant in VS Code to work through those connections. The user set goals and boundaries; AI helped investigate the repository and official documentation, implement changes, prepare commands, test and document.
+## A small game, with the existing server
 
-This was not a single “build and deploy my game” prompt. It was a repeated cycle of **question → alternatives → constraints → approved change → evidence → next question**. Deciding how success would be demonstrated mattered as much as generating a proposed solution.
+The starting point was one room where 2–8 players collect coins for 60 seconds. Clients send directions; the server calculates positions and scores. Getting two screens to agree came before accounts or large-scale matching.
 
-## Interactions that changed the design
+I chose Godot for the client without replacing the existing Node.js server. Godot connected through the existing WebSocket/JSON protocol, and the browser test client stayed available as a way to separate engine issues from server issues.
 
-These are **sanitized summaries** of project requests and work records, not a published transcript or raw operational logs.
+Those constraints mattered in the requests, too. Asking for multiplayer is not the same as asking to connect Godot while retaining a particular server. Message changes had to reach both clients, and seeing movement was only part of the check: invalid input had to be rejected as well.
 
-| User contribution | AI assistance | Effect |
-| --- | --- | --- |
-| Chose Godot clients and an Azure/AKS operating direction | Investigated compatibility with the existing Node.js server | Used WebSocket + JSON instead of assuming Godot high-level RPC compatibility |
-| Asked what NRPT was and why it was needed | Separated VPN routing from DNS and checked documentation/settings | Investigated public DNS answers rather than treating every failure as authentication |
-| Personally imported the VPN profile and signed in through the GUI | Helped prepare settings and verify subsequent DNS/TLS behavior | Did not misrepresent user GUI work or VPN Client NRPT registration as direct AI execution |
-| Requested GitHub-integrated documentation hosting | Checked Pages requirements and public/private boundaries | Kept game code private while publishing a separate documentation repository |
-| Pointed out the inconvenience of synchronizing two repositories | Implemented and checked a curated-folder mirroring pipeline | Replaced duplicate editing with one authoring source |
-| Requested public documentation WBS tracking | Connected Issues, Projects, progress records and acceptance criteria | Tracked actual publication rather than just drafted text |
+The implementation is covered in the [server](game-server.en.html), [Godot](godot-client.en.html), [browser](browser-client.en.html) and [local testing](local-development.en.html) chapters.
 
-Follow-up questions were **requirements**, not merely confirmations. Without the synchronization concern, a second repository could have left the user with a manual copying workflow.
+## Why was a connected VPN not enough?
 
-## Applying AI to game development
+Azure brought questions beyond game code. NRPT was one of them: if the VPN was connected but a private service remained unreachable, where should we look?
 
-1. **Start small:** one 2–8-player room and a 60-second coin game. Do not describe accounts, persistence or large-scale matching as completed features.
-2. **Establish authority:** clients submit directions; the server decides positions, scores and winners. Ask AI to preserve that boundary.
-3. **Connect implementation and presentation:** align messages so Godot and the browser test client display the same authoritative state.
-4. **Test rejection as well as success:** malformed input, disallowed Origins, invalid tokens and excessive traffic matter alongside normal movement.
-5. **Keep future work explicit:** accounts, tickets, automated allocation, stored results and distributable clients each need implementation and separate verification.
+The investigation compared ordinary DNS resolution with an explicitly selected private resolver. Different answers led to a discussion about separating VPN connectivity from name resolution. That was the context for asking what NRPT did and why it was needed.
 
-See [server](game-server.en.html), [Godot](godot-client.en.html), [browser](browser-client.en.html) and [testing](local-development.en.html).
+AI helped with profile DNS settings and checks, but I imported the profile and signed in through the GUI. Azure VPN Client read those settings and applied NRPT on Windows. Saying AI did all of this directly would leave out part of the work.
 
-## Applying AI to Azure configuration
+We then checked private resolution, routing, TLS and permissions in turn. The fix was to establish the intended private path, not reopen public access. The [VPN/DNS article](troubleshooting.en.html) follows that investigation.
 
-AI helped connect infrastructure decomposition, declarative configuration, change previews, image builds, networking, DNS and permissions. The user checked subscription, region, costs and scope before approving writes. A conversational “next step” was not blanket authorization for every resource change.
+## On Azure, scope came before the next command
 
-The VPN investigation illustrates the method: **does the name resolve privately → is there a route → does TLS validate → does the identity have permission?** A connected indicator alone was insufficient. AI helped narrow hypotheses and prepare checks; the user performed required GUI interactions. [Network troubleshooting](troubleshooting.en.html) explains the reasoning.
+AI helped connect resource dependencies, Bicep configuration, what-if output, image builds and deployment steps. Creating resources still involved cost and permissions. Checking the subscription, region and exact changes—and deciding whether to apply them—remained my responsibility.
 
-This article reviews repository code and approved execution records; authoring it did not redeploy Azure or rerun the game. Recorded infrastructure, VPN/DNS, image and Agones stages do not establish public Internet connectivity or production readiness.
+Preparation and execution were therefore separate. A configuration file was not a deployed service; a Ready Pod was not a completed two-player match. We looked at each result before moving on. The [Azure article](azure.en.html) follows that sequence.
 
-## Responsibilities the user retained
+This account draws on the code and approved work records at the time. A restricted tunneled match is different from Internet WSS. Accounts, automatic matching, durable results and match-aware shutdown also remain unfinished. Editing these articles did not redeploy Azure.
 
-- Define goals, priorities, engine choice, disclosure boundaries, security and cost constraints.
-- Complete sign-in, consent and approvals, and assess real on-screen usability.
-- Understand command targets and consequences; stop changes outside the approved scope.
-- Read evidence and limitations before deciding to proceed.
-- Review rights and publication suitability for assets, code and AI outputs.
+## This website changed through conversation, too
 
-AI does not replace the account owner or approver. A user's visual observation must not be relabeled as independent instrumentation.
+I wanted to publish the development process using something GitHub provided. Reviewing Pages led to a separate public documentation repository while keeping game code private.
 
-## Reusable request patterns
+Two repositories raised another problem: copying every documentation update would be inconvenient. After I raised that concern, the design changed to one public-only folder in the source repository, with Actions mirroring it automatically. I then asked to track documentation work through Issues and Projects.
 
-These are **suggested prompts**, not historical quotations.
+Pointing out how the first proposal would feel to maintain changed the result. That is where this site's [publishing pipeline](publishing.en.html) and [public WBS](wbs.en.html) came from. These are summaries of conversations and work, not reproduced transcripts or internal logs.
 
-> Build toward a two-player Godot coin game while retaining the Node.js WebSocket server. Inspect relevant code and official references first. Preserve server authority, implement the necessary change and verification, and distinguish checks you could not run.
+## What I delegated, and what stayed with me
 
-> Do not change Azure resources yet. Review the current configuration, cost categories, what-if, approval gates and failure evidence. Apply only after subscription, region, permissions and execution scope are confirmed.
+AI was useful when moving between technologies: it could explain an unfamiliar term in the context of the current problem, then help turn that explanation into a code change or a diagnostic command. I also used it for commands, error interpretation, tests and documentation.
 
-> Separate explanations from actual execution results. Verify rejection of invalid credentials and disallowed requests, not only successful responses. Never print secrets.
+I still had to choose what to build, what to disclose, and what spending and changes to allow. Sign-in, consent and judging the actual interface remained human work. Asset, code and AI-output rights needed review as well.
 
-Useful requests specify **current state, invariants, acceptance criteria and permission scope**, rather than relying on role-playing alone.
+Requests worked better with the current state, intended result and things that must not change. It also helped to distinguish investigation from permission to execute. When reviewing the result, the useful questions were which commands ran and what changed—not just whether the explanation sounded plausible.
 
-## What became easier—and what is not promised
+I did not measure time or cost savings. What the conversations offered was a way to work out the next step across game code, DNS and deployment. Checking answers against official documentation and real behavior still mattered.
 
-AI helped reduce the repetitive coordination involved in finding concepts, writing commands, interpreting results and updating documentation across game development and cloud operations. Questions about unfamiliar terms could be answered in the context of the next practical check.
+## References
 
-No time-saving percentage or cost reduction was measured, so none is claimed. AI can supply outdated support information or incorrect assumptions. Official documentation, current code and real responses, screens or logs remain necessary.
-
-## Evidence and further reading
-
-The narrative was newly authored against code, tests and approval records, not copied from private source material. External references checked **2026-12-13**:
+Code, work records and external references were checked on **2026-12-13**.
 
 - [Godot 4.7 WebSocket](https://docs.godotengine.org/en/4.7/tutorials/networking/websocket.html)
 - [Bicep what-if and its limitations](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-what-if)

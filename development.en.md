@@ -8,10 +8,9 @@ lang: en
 
 # Detailed component handbook
 
-Baseline: **2026-12-13**. Individual chapters explain the major elements of this
-small game and Azure environment—not a completed commercial-game feature set.
-Start with the [AI collaboration story](ai-collaboration.en.html) to see how
-user questions and approvals connected the stages.
+Game code and Azure operations cover too much ground for one article, so the
+notes are grouped by topic. Read them in order or start with the piece you need.
+[Working with AI](ai-collaboration.en.html) provides the background between them.
 
 ## 1. Design and run the game on two screens
 
@@ -48,14 +47,12 @@ are in memory.
 | 15 | [Observability, incidents, maintenance and cost](operations.en.html) | Log limits, match protection, alerts, teardown/recovery |
 | 16 | [Documentation and automatic publication](publishing.en.html) | Curated source, least-privilege mirroring, Pages, WBS |
 
-## Questions for every chapter
+## Reading the record
 
-- **What exists?** Separate implementation, recorded execution and design.
-- **Why this choice?** Explain limited scope, trust boundaries and user constraints.
-- **What can AI help with?** Suggested requests are reusable examples, not quotations.
-- **What proves it?** Distinguish commands, responses, screens, logs and measurement.
-- **What remains?** Publishing docs does not prove game, engine, Docker, AKS or production success.
+The articles use code and work records from **2026-12-13**, distinguishing
+implemented behavior, recorded runs and future work. References are linked at
+the end of each article. This is not a complete commercial-game feature set.
 
-Each chapter dates its external references. Commands requiring original game-source
-access are distinguished from public-doc-only work. The [public WBS](wbs.en.html)
-tracks progress, verification and live publication evidence.
+Some commands need access to the private game source; this documentation
+repository alone cannot run it. Article updates and publication checks are
+recorded in the [public WBS](wbs.en.html).

@@ -2,9 +2,9 @@
 
 [English](README.md)
 
-사용자가 목표·질문·제약·승인을 정하고 AI의 조사·구현·검증·문서화 도움으로
-멀티플레이 게임과 Azure 환경을 구성하는 과정을 정리합니다.
-게임 코드 저장소가 아니라 자동 생성되는 문서 게시 대상입니다.
+작은 멀티플레이 게임을 만들고 Azure에 올리면서 겪은 일을 적었다.
+Godot을 고른 이유부터 VPN의 DNS 문제, AI에게 도움을 받은 방식까지 다룬다.
+이곳은 게임 원본이 아니라 문서 사이트를 자동으로 게시하는 저장소다.
 
 - [문서 사이트](https://eivissa.github.io/AKS-Project-01-docs/)
 - [AI와 어떻게 협업했는가](https://eivissa.github.io/AKS-Project-01-docs/ai-collaboration.html)

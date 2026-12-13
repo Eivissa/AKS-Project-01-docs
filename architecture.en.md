@@ -8,11 +8,11 @@ lang: en
 
 [한국어](architecture.html) · [Handbook](development.en.html)
 
-Baseline: **2026-12-13**. Code/record review, not a live cluster query.
+Even one disappearing coin involves several pieces: a client sends a direction, the server calculates movement and collection, and the clients draw the result. The code is divided around that flow.
 
 ## Separate responsibilities, not just folders
 
-Changing rules should not require changing login code; presentation should not own infrastructure. Today, one server process owns one in-memory room. Multiplayer does not imply implemented multi-room orchestration, regions or persistent accounts.
+One server process currently owns one in-memory room. The aim was to connect one match before tackling multiple regions or rooms. Rules, login, presentation and infrastructure have separate jobs so changing one does not unnecessarily entangle the others.
 
 ```text
 Godot / browser
@@ -28,7 +28,7 @@ Lobby HTTP API: health endpoint today
 Azure: infrastructure + registry + AKS/Agones + secret delivery
 ```
 
-The future path is not a working automatic connection flow. Lobby health and operator-controlled allocation are different from user login and automatic matching.
+The dotted lobby path is still to be connected. Today's lobby has health only, and operator allocation is different from automatic user matching.
 
 ## Ownership
 
@@ -52,24 +52,13 @@ The future path is not a working automatic connection flow. Lobby health and ope
 
 This flow does not write a database or call an external login provider. `GET /healthz` indicates readiness; it is not a match/player-count API.
 
-## Reading status correctly
+## What is connected so far
 
-- **Code reviewed:** authoritative rules, Godot/browser connections, input/admission limits and in-memory matches.
-- **Execution records reviewed:** approved Azure infrastructure, VPN/DNS, image build and Agones installation stages; not rerun for this article.
-- **Separate evidence required:** current workloads, actual CSI mounts, matches on allocated servers, remote WSS and distributed clients.
-- **Future implementation:** accounts, sessions, single-use tickets, automatic matching, persistent results and match-aware draining.
+Authority, both clients, input/admission limits and in-memory matches exist in code. Records cover Azure infrastructure, VPN/DNS, image builds and Agones installation. Workloads, CSI and restricted match records are discussed in the [Azure article](azure.en.html). This article was not a fresh cluster query.
 
-Requiring separate evidence does not assert that a stage never ran or failed. It distinguishes evidence scope from live state.
+Accounts, sessions, single-use tickets, automatic matching, durable results and match-aware draining remain unfinished. That is why product capabilities and implemented project features are kept separate.
 
-## Working with AI
-
-Suggested prompt: “Separate client, rules, transport and admission responsibilities. Find all clients affected by a message change. Distinguish current paths from planned ones.”
-
-Ask who creates authoritative values, where requests are rejected and how failures become visible—not merely whether a diagram looks sophisticated. A product capability list is not our implementation inventory.
-
-## Verification and further reading
-
-Reviewed game, transport, admission, both clients and regression tests. Architecture alone proves neither performance nor recovery.
+The recurring design question is who owns a value. Server scoring would be undermined if another route accepted client-submitted scores. A protocol change therefore needs a look at the rules, transport and both clients. Performance and recovery still need measurements beyond this diagram.
 
 External references checked **2026-12-13**: [Agones allocation](https://agones.dev/site/docs/reference/gameserverallocation/), [Godot WebSocket](https://docs.godotengine.org/en/4.7/tutorials/networking/websocket.html).
 

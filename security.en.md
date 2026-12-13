@@ -8,7 +8,7 @@ lang: en
 
 [한국어](security.html) · [Handbook](development.en.html)
 
-Baseline: **2026-12-13**. Distinguishes existing safeguards from release requirements; **not a certification or penetration-test report**.
+Moving from loopback to containers or remote access changes admission requirements. Tokenless operation is limited to default loopback browser development; the other environments require a token.
 
 ## Multiple boundaries
 
@@ -50,11 +50,11 @@ Review non-root execution, read-only root, no escalation, placement and fail-clo
 
 HTTP Ingress and Pod NetworkPolicy do not by themselves establish protection for node hostPort access. Check routing, NSGs, ranges and internal/external access separately.
 
-## AI collaboration and acceptance
+## Look at why a request failed
 
-Suggested prompt: “Do not disable Origin, token or certificate checks to fix access. Demonstrate where valid requests and invalid credentials/policy violations are handled using actual responses.”
+An invalid token returning HTTP 401 is different from a network timeout. A Pod rejected for syntax before admission has not exercised the intended policy. Record successful requests and the reasons for failures together.
 
-Distinguish HTTP 401/403 from network timeouts. Structural rejection before a target policy does not test that policy. Dependency audits, image OS scans, Azure permissions, TLS and attack testing are separate checks.
+This describes current safeguards and remaining requirements, not certification or a penetration-test report. Dependency audits, image OS scans, Azure permissions, TLS and attack testing each need their own work.
 
 References checked **2026-12-13**: [Key Vault](https://learn.microsoft.com/en-us/azure/key-vault/general/overview), [AKS CSI provider](https://learn.microsoft.com/en-us/azure/aks/csi-secrets-store-driver).
 

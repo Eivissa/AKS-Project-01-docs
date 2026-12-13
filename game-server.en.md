@@ -8,17 +8,17 @@ lang: en
 
 [한국어](game-server.html) · [Handbook](development.en.html)
 
-Baseline: **2026-12-13**, reviewed against Node.js/TypeScript implementation.
+For two clients to share a match, something must be the source of truth. Here it is the dedicated Node.js/TypeScript server.
 
 ## Why authority stays on the server
 
-Accepting “my score is 100” would let a modified client change results. The server owns positions, speed, boundaries, coins, scores, time and winners; clients submit **movement intent**. Server authority is not a claim to prevent every form of cheating.
+A modified client could submit any score it liked if the server accepted it. Instead, clients send directions and the server calculates positions, speed, boundaries, coin collection, scores, time and winners. This is why authority stays there, although that choice alone does not prevent every kind of cheating.
 
 Rules, socket lifecycle and admission/send protection have separate responsibilities, enabling rule tests without real networking. The server owns each socket-to-player-ID binding.
 
 ## Client messages
 
-These are explanatory protocol examples, not copied implementation. Each line is a separate message:
+The client currently sends these two message shapes, each as a separate message:
 
 ```jsonl
 {"type":"start"}
@@ -47,11 +47,9 @@ Current boundaries include 1KiB incoming messages, 30 messages per second per so
 
 Origin and credentials are checked before upgrade. Diagnose policy rejection, capacity/match state and network failures separately. Shared-token limitations are covered in [security](security.en.html) and [identity](identity.en.html).
 
-## AI collaboration and verification
+## Testing a match without waiting every time
 
-Suggested prompt: “Trace whether submitted positions or scores can change state. Test finite/range validation, diagonals, stale input and match-end boundaries by their actual effects.”
-
-Existing regression checks separate virtual-time 60-second/replay rules from real WebSocket messaging and rejection. Reviewing a test is not running it. Load behavior, remote latency, recovery and persistence remain separate verification or implementation work.
+Rule tests use virtual time to check just before and after the 60-second boundary, then replay. Real-socket tests cover messages and rejection. Separating them makes it easier to tell timing errors from transport errors. The [local guide](local-development.en.html) explains execution; load, remote latency, recovery and persistence need further work.
 
 References checked **2026-12-13**: [Godot WebSocket/TCP](https://docs.godotengine.org/en/4.7/tutorials/networking/websocket.html), [Node.js test runner](https://nodejs.org/api/test.html).
 

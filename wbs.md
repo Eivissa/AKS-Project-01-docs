@@ -26,6 +26,7 @@ lang: ko
 | DOC-07 | [배포·운영·비용 관리](https://github.com/Eivissa/AKS-Project-01-docs/issues/7) |
 | DOC-08 | [문서 작성·자동 게시 가이드](https://github.com/Eivissa/AKS-Project-01-docs/issues/8) |
 | DOC-09 | [AI 협업 사례·구성요소별 상세 가이드](https://github.com/Eivissa/AKS-Project-01-docs/issues/10) |
+| DOC-10 | [자연스러운 개발 기록 문체로 개정](https://github.com/Eivissa/AKS-Project-01-docs/issues/11) |
 
 [전체 가이드](development.html)와 [AI 협업 사례](ai-collaboration.html)가 각 주제를 연결합니다.
 표의 존재만으로 완료를 뜻하지 않으며, 실제 검토·게시 증거와 최신 상태는 이슈에서 확인합니다.

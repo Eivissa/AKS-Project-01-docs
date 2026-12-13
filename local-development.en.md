@@ -8,7 +8,7 @@ lang: en
 
 [한국어](local-development.html) · [Handbook](development.en.html)
 
-Baseline: **2026-12-13**. Commands require **access to the original game repository**. Cloning this public documentation repository alone cannot run the game.
+Two browser tabs are the simplest starting point for a match. Run these commands in the original game repository: the public documentation repository does not contain the game code.
 
 ## Prerequisites and installation
 
@@ -44,7 +44,7 @@ In a fresh default loopback shell, an allowed browser Origin works without a tok
 
 Connect two tabs and check the same room, start, movement, scores, 60-second results and replay. Stop your own server terminal afterward.
 
-## Godot has separate requirements
+## Checking two real engine processes
 
 Replace this example with the actual installed executable; the path does not imply installation.
 
@@ -66,13 +66,9 @@ The test is written to launch a server and **two independent engine processes** 
 | Container execution | Image/environment/non-root behavior | Real AKS placement or CSI |
 | Allocated AKS match | That path and approved scenario | Public service, load or recovery |
 
-Results of this publication task are recorded in the [documentation issue](https://github.com/Eivissa/AKS-Project-01-docs/issues/10). This chapter does not claim all reproduction commands were freshly executed.
+Checks performed when this article was first published are in the [work record](https://github.com/Eivissa/AKS-Project-01-docs/issues/10). This is an execution guide, not a new run of every command above.
 
-## Asking AI for verification
-
-Suggested prompt: “Run the smallest checks covering the changed behavior. Separate commands, outcomes and unavailable checks. Use temporary ports and clean up only processes you created.”
-
-Locate failures in build, execution, Origin, credentials or rules. One screenshot—or a timeout mistaken for successful rejection—is not end-to-end evidence.
+For failures, narrow down build, process startup, Origin, credentials and rules in turn. A timeout alone does not establish correct authentication rejection. Use temporary test ports and clean up only the processes you created.
 
 References checked **2026-12-13**: [Node.js test runner](https://nodejs.org/api/test.html), [Godot WebSocket](https://docs.godotengine.org/en/4.7/tutorials/networking/websocket.html).
 

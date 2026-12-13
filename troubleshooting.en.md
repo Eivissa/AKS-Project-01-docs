@@ -8,13 +8,13 @@ lang: en
 
 [한국어](troubleshooting.html) · [Handbook](development.en.html)
 
-Baseline/references checked: **2026-12-13**. Real addresses, app IDs, profiles and raw logs are not published.
+The VPN connected, but Key Vault remained unreachable. Name resolution was the first thing to examine: ordinary DNS and an explicitly selected private resolver were returning different answers.
 
 ## Connected VPN, unreachable service
 
 “Connected” describes a VPN session, not successful DNS, routing, TLS, network policy or authorization. A private-only service name still resolving publicly may bypass the intended private path.
 
-Project records compared default resolution with an explicitly selected private resolver, then rechecked after profile DNS changes and reimport. The fix did not disable authentication or reopen public service access.
+The work records follow that comparison, changes to profile DNS settings, reimport and another resolution check after connecting. Authentication stayed enabled and public service access stayed closed.
 
 ## What NRPT does
 
@@ -28,9 +28,9 @@ AI helped prepare VPN profile DNS settings and checks; the user imported the pro
 
 With Entra authentication, Azure VPN Client applies DNS through NRPT, so adapter DNS in `ipconfig /all` is insufficient evidence. The installed version did not support the attempted CLI import, so the official GUI flow mattered.
 
-## Read-only diagnostic sequence
+## If it happens again
 
-Replace placeholders with real approved values. These commands were **not rerun for this article**. Do not paste resulting private addresses, policies or account details into public logs.
+Start by comparing ordinary and resolver-specific queries. Replace the placeholders with approved environment values, and keep private addresses, policies and account details out of public logs.
 
 ```powershell
 Get-DnsClientNrptPolicy
@@ -50,16 +50,12 @@ Test-NetConnection $serviceName -Port 443
 
 Use an approved credential-safe method for TLS/API checks. TCP success or HTTP 401 does not prove an authorized operation succeeded.
 
-## A useful AI troubleshooting request
+Keeping hypotheses separate from responses helps avoid repeating commands or unnecessarily expanding access. An activity-log event alone also need not identify the organizational policy or actor behind it.
 
-Suggested prompt: “Separate VPN state, default DNS, explicit resolver, TCP, TLS and API evidence. Preserve public-access restrictions and security policy. Tell me which GUI steps I must perform.”
+After operator access works, Pod identity, DNS and CSI still need their own checks. NRPT does not supply user identity, service permissions or game WSS.
 
-Keep hypotheses separate from observations to avoid repetitive commands or unnecessary access expansion. Likewise, an activity-log event alone need not identify the organizational policy or actor behind it.
+This account uses work records and references from **2026-12-13**, without real addresses, app IDs, profiles or raw logs. The example commands were not rerun while editing it.
 
-## Limits
-
-NRPT is not identity, service permission or game WSS. Operator access to Vault does not establish Pod identity/DNS/CSI access. A historical fix does not guarantee today's connection state.
-
-Official references: [Azure VPN Client DNS/NRPT](https://learn.microsoft.com/en-us/azure/vpn-gateway/azure-vpn-client-optional-configurations), [Private Resolver](https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview).
+References: [Azure VPN Client DNS/NRPT](https://learn.microsoft.com/en-us/azure/vpn-gateway/azure-vpn-client-optional-configurations), [Private Resolver](https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview).
 
 [Azure](azure.en.html) · [Secrets/permissions](security.en.html) · [AI interactions](ai-collaboration.en.html)

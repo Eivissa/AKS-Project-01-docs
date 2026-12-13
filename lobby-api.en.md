@@ -8,13 +8,13 @@ lang: en
 
 [한국어](lobby-api.html) · [Handbook](development.en.html)
 
-Baseline: **2026-12-13**. The lobby currently provides **health checks**; extensions below are design work.
+A game lobby usually means choosing a room and waiting for other players. Here the API currently has only `GET /healthz`. Login and matching have not been attached yet.
 
 ## Why separate lobby and game servers?
 
-A game server repeatedly calculates one match. A future lobby can connect sessions, queues, room requests, allocation and admission. Accounts and permanent results should not depend on a process recreated for individual matches.
+A game server repeatedly calculates one match. The lobby is where sessions, queues, room requests, allocation and admission will meet, without tying accounts and permanent results to a disposable match process.
 
-Today the implementation provides `GET /healthz` and errors for unknown routes. A running lobby container does not establish implemented login or matchmaking.
+For now, health and unknown-route responses provide a small HTTP service whose delivery path can be checked before adding the rest.
 
 ## Current versus future
 
@@ -40,12 +40,8 @@ Separate lobby, game Pod, operator and CI identities. Never give clients Kuberne
 
 More replicas do not automatically share an in-memory queue. Login and matchmaking require explicit state, concurrency, restart and consistency design.
 
-## AI collaboration and acceptance
+Current tests cover health and unknown routes. New features will need contract, authorization-rejection, duplicate/cancellation, exhaustion, concurrency, recovery and real-allocation checks.
 
-Suggested prompt: “Inspect the actual lobby routes first. Split login and matching into separate work. Design duplicate, cancellation and capacity-exhaustion responses and tests without claiming implementation.”
-
-Current regression tests cover health and unknown routes. Future features require contract, authorization-rejection, concurrency, recovery and real-allocation tests.
-
-External reference checked **2026-12-13**: [Agones GameServerAllocation](https://agones.dev/site/docs/reference/gameserverallocation/). Product capabilities are not this lobby's implementation.
+Reference: [Agones GameServerAllocation](https://agones.dev/site/docs/reference/gameserverallocation/), checked **2026-12-13**.
 
 [Identity/tickets](identity.en.html) · [Matching/allocation](matchmaking.en.html) · [Persistence](persistence.en.html)
