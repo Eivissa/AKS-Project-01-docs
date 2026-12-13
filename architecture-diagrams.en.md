@@ -27,8 +27,7 @@ flowchart TD
   S --> M["Process memory<br/>One room · 2–8 players · 60 seconds"]
   G -. Planned login / matching .-> L["Lobby HTTP API<br/>Health only today"]
   B -. Planned login / matching .-> L
-  L -. Planned sessions / join tickets .-> A["Identity / automatic matching<br/>Planned"]
-  A -. Planned server allocation .-> S
+  L -. Planned sessions / join tickets .-> A["Identity / matching / allocation<br/>Planned"]
   S -. Planned durable results .-> D["Result storage<br/>Planned"]
   classDef planned fill:#fff7e6,stroke:#8a5a00,stroke-dasharray:6 4
   class A,D planned

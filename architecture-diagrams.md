@@ -27,8 +27,7 @@ flowchart TD
   S --> M["프로세스 메모리<br/>한 방 · 2–8명 · 60초"]
   G -. 향후 로그인·매칭 .-> L["로비 HTTP API<br/>현재는 health만"]
   B -. 향후 로그인·매칭 .-> L
-  L -. 향후 세션·참가 티켓 .-> A["인증·자동 매칭<br/>향후 구현"]
-  A -. 향후 서버 할당 연계 .-> S
+  L -. 향후 세션·참가 티켓 .-> A["인증·매칭·서버 할당<br/>향후 구현"]
   S -. 향후 영구 결과 저장 .-> D["결과 저장소<br/>향후 구현"]
   classDef planned fill:#fff7e6,stroke:#8a5a00,stroke-dasharray:6 4
   class A,D planned
