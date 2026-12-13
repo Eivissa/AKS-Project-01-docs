@@ -11,7 +11,7 @@ diagrams: true
 
 게임 통신을 이야기할 때 TCP, WSS, RPC, 예측을 한 줄에 나열하면 헷갈리기 쉽다. 이들은 같은 종류의 선택지가 아니다. **데이터를 전달하는 기반**, **메시지를 주고받는 규칙**, **늦게 도착한 상태를 화면에 보여 주는 방법**을 나눠 보면 이해하기 쉽다.
 
-[접속 경로](#routes) · [프로토콜 관계](#protocols) · [현재 메시지 흐름](#messages) · [동기화 알고리즘](#algorithms) · [엔진과 MMORPG](#engines) · [검증 방법](#validation) · [공식 자료](#references)
+[접속 경로](#routes) · [프로토콜 관계](#protocols) · [현재 메시지 흐름](#messages) · [동기화 알고리즘](#algorithms) · [엔진과 MMORPG](#engines) · [언리얼 공식 동기화 문서](#unreal-sync) · [검증 방법](#validation) · [공식 자료](#references)
 
 그림은 **화면에 맞추기**, 확대·축소, **크게 보기**를 지원한다. **접속 경로 그림의 실선은 검토한 현재 코드·접속 기록**, **점선과 ‘향후’ 표시는 미구현 설계**다. 프로토콜 그림은 계층 관계를 나타내고 마지막 알고리즘 그림은 전체가 향후 개념 설계다. 알고리즘 예시는 현재 게임에 추가한 기능이 아니다.
 
@@ -210,6 +210,21 @@ sequenceDiagram
 
 ‘큰 게임이면 무조건 UDP’, ‘MMORPG면 WSS’, ‘TCP는 게임에 못 쓴다’는 식으로 고를 수는 없다. 플랫폼 제약·반응성·전달 보장·서버 규모를 함께 봐야 한다. 다른 엔진의 네트워크 알고리즘 설명은 원리 비교이며 해당 패키지를 이 프로젝트에 도입한 것이 아니다.
 
+<a id="unreal-sync"></a>
+### 언리얼의 동기화 흐름과 공식 문서
+
+**언리얼의 기본 IP 네트워크 드라이버를 사용하는 게임플레이 복제는 UDP 기반이다.** 중요한 RPC를 Reliable로 지정해도 TCP 연결로 바뀌는 것은 아니다. 엔진이 수신 확인(ACK)과 재전송을 처리한다. 그렇다고 언리얼 게임 전체가 TCP를 쓰지 않는다는 뜻은 아니다. 로그인·다운로드·별도 서비스는 HTTPS/TCP를 사용할 수 있고, 사용자 정의 드라이버나 서버를 쓰는 게임은 따로 확인해야 한다.
+
+기본 클라이언트/서버 모델에서는 사용자끼리 모든 상태를 직접 교환하는 것이 아니라 서버가 권위 상태를 관리하고 각 클라이언트에 필요한 Actor 상태를 복제한다. 캐릭터 이동은 로컬 예측으로 반응성을 높이면서 서버 검사·보정을 함께 사용할 수 있다.
+
+Epic 공식 문서는 다음 순서로 읽으면 된다.
+
+1. [Actor 복제 상세 흐름](https://dev.epicgames.com/documentation/unreal-engine/detailed-actor-replication-flow-in-unreal-engine): 서버의 NetDriver가 연결별로 관련 Actor를 고르고 우선순위와 변경된 속성을 처리하는 과정.
+2. [RPC 공식 설명](https://dev.epicgames.com/documentation/unreal-engine/remote-procedure-calls-in-unreal-engine): Server/Client/NetMulticast 호출과 Reliable/Unreliable의 차이. Reliable RPC를 수신 확인까지 재전송하는 규칙도 설명한다.
+3. [Character Movement의 네트워크 동기화](https://dev.epicgames.com/documentation/unreal-engine/understanding-networked-movement-in-the-character-movement-component-for-unreal-engine): 내 캐릭터의 예측·SavedMoves, 서버 검사·이동 보정, 다른 캐릭터의 네트워크 스무딩.
+
+이 문서들은 언리얼의 동기화를 이해하기 위한 비교 자료다. 현재 Node.js/Godot 게임에 언리얼 복제나 이동 예측을 추가한 것은 아니다.
+
 <a id="validation"></a>
 ## 6. 구현할 때 확인할 것
 
@@ -236,4 +251,7 @@ sequenceDiagram
 - [Unity 관심 영역·복제 최적화](https://docs.unity3d.com/Packages/com.unity.netcode@1.0/manual/optimizations.html)
 - [Unity 스냅샷·델타 압축·RPC의 역할](https://docs.unity3d.com/Packages/com.unity.netcode@1.0/manual/ghost-snapshots.html)
 - [Epic 네트워킹 · Replication과 Reliable/Unreliable RPC](https://dev.epicgames.com/documentation/unreal-engine/networking-overview-for-unreal-engine)
+- [Epic Actor 복제 상세 흐름](https://dev.epicgames.com/documentation/unreal-engine/detailed-actor-replication-flow-in-unreal-engine)
+- [Epic RPC와 전달 신뢰성](https://dev.epicgames.com/documentation/unreal-engine/remote-procedure-calls-in-unreal-engine)
+- [Epic Character Movement의 예측·서버 보정·스무딩](https://dev.epicgames.com/documentation/unreal-engine/understanding-networked-movement-in-the-character-movement-component-for-unreal-engine)
 - [Guild Wars 2 공식 TCP 포트 안내](https://help.guildwars2.com/hc/en-us/articles/115015788327-Configuring-your-Router-and-Firewall-Ports)

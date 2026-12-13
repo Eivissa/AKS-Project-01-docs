@@ -11,7 +11,7 @@ diagrams: true
 
 Putting TCP, WSS, RPC and prediction in one list makes game networking confusing. They are not alternatives at the same layer. Separate **how data is transported**, **how messages are exchanged**, and **how delayed state is displayed**.
 
-[Connection paths](#routes) · [Protocol layers](#protocols) · [Current messages](#messages) · [Synchronization algorithms](#algorithms) · [Engines and MMORPGs](#engines) · [Verification](#validation) · [Official sources](#references)
+[Connection paths](#routes) · [Protocol layers](#protocols) · [Current messages](#messages) · [Synchronization algorithms](#algorithms) · [Engines and MMORPGs](#engines) · [Official Unreal synchronization docs](#unreal-sync) · [Verification](#validation) · [Official sources](#references)
 
 Diagrams support **Fit width**, zoom controls and **Open large**. **In the connection-path diagram, solid lines describe reviewed current code/connection records; dotted lines and "future" labels describe unimplemented designs.** The protocol diagram shows layer relationships; the final algorithm diagram is entirely a future concept. Algorithm examples are not new features added to this game.
 
@@ -210,6 +210,21 @@ First measure RTT, jitter, traffic, slow connections and server processing, and 
 
 "Large games always use UDP", "MMORPGs use WSS" and "TCP cannot be used for games" are not sound selection rules. Consider platform constraints, responsiveness, delivery guarantees and server scale together. Other engines' algorithm documentation is a comparison of principles, not packages installed in this project.
 
+<a id="unreal-sync"></a>
+### Unreal synchronization flow and official documentation
+
+**Gameplay replication using Unreal's default IP network driver is UDP-based.** Marking an important RPC Reliable does not switch it to a TCP connection: the engine handles acknowledgements (ACKs) and retransmission. This does not mean an entire Unreal game avoids TCP. Login, downloads and separate services can use HTTPS/TCP; games with custom drivers or servers need individual verification.
+
+In the default client/server model, players do not directly exchange all state with each other. The server maintains authoritative state and replicates relevant Actor state to each client. Character movement can combine local prediction for responsiveness with server validation/corrections.
+
+Read these Epic documents in order:
+
+1. [Detailed Actor replication flow](https://dev.epicgames.com/documentation/unreal-engine/detailed-actor-replication-flow-in-unreal-engine): how the server NetDriver selects relevant Actors per connection and handles priorities and changed properties.
+2. [Remote Procedure Calls](https://dev.epicgames.com/documentation/unreal-engine/remote-procedure-calls-in-unreal-engine): Server/Client/NetMulticast calls and Reliable/Unreliable delivery, including retransmission until acknowledgement.
+3. [Networked movement in the Character Movement Component](https://dev.epicgames.com/documentation/unreal-engine/understanding-networked-movement-in-the-character-movement-component-for-unreal-engine): local prediction/SavedMoves, server validation/movement corrections and network smoothing for other characters.
+
+These are comparison references for understanding Unreal synchronization, not Unreal replication or movement prediction added to the current Node.js/Godot game.
+
 <a id="validation"></a>
 ## 6. What to verify during implementation
 
@@ -236,4 +251,7 @@ Checked **2026-12-14**. Current behavior was documented by reading server networ
 - [Unity relevancy and replication optimization](https://docs.unity3d.com/Packages/com.unity.netcode@1.0/manual/optimizations.html)
 - [Unity snapshots, delta compression and RPC roles](https://docs.unity3d.com/Packages/com.unity.netcode@1.0/manual/ghost-snapshots.html)
 - [Epic networking · Replication and reliable/unreliable RPC](https://dev.epicgames.com/documentation/unreal-engine/networking-overview-for-unreal-engine)
+- [Epic detailed Actor replication flow](https://dev.epicgames.com/documentation/unreal-engine/detailed-actor-replication-flow-in-unreal-engine)
+- [Epic RPC and delivery reliability](https://dev.epicgames.com/documentation/unreal-engine/remote-procedure-calls-in-unreal-engine)
+- [Epic Character Movement prediction, server corrections and smoothing](https://dev.epicgames.com/documentation/unreal-engine/understanding-networked-movement-in-the-character-movement-component-for-unreal-engine)
 - [Guild Wars 2 official TCP port requirements](https://help.guildwars2.com/hc/en-us/articles/115015788327-Configuring-your-Router-and-Firewall-Ports)
