@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -16,9 +17,9 @@ const labels = {
   en: { zoomIn: "Zoom in", zoomOut: "Zoom out", fit: "Fit width", reset: "100%", open: "Open large · new tab", controls: "Diagram zoom", viewport: "Diagram viewport", hint: "Scroll inside the diagram in either direction. Tab to the diagram, use + / − to zoom and 0 to fit its width.", error: "The diagram could not load. Reload the page or check the open-large link." },
 };
 
-function figure(src, title, width, height, lang) {
+function figure(src, version, title, width, height, lang) {
   const text = labels[lang];
-  const url = `{{ '${src}' | relative_url }}`;
+  const url = `{{ '${src}' | relative_url }}?v=${version}`;
   return `<figure class="architecture-diagram" data-diagram data-error="${escape(text.error)}">
   <div class="diagram-toolbar">
     <div class="diagram-controls" role="group" aria-label="${text.controls}" hidden>
@@ -82,6 +83,7 @@ try {
         await writeFile(input, block[1]);
         execFileSync(process.execPath, [cli, "-i", input, "-o", target, "-c", config, "-b", "transparent", "--quiet"], { stdio: "inherit" });
         const svg = await readFile(target, "utf8");
+        const version = createHash("sha256").update(svg).digest("hex").slice(0, 12);
         const bounds = svg.match(/viewBox="[-\d.]+\s+[-\d.]+\s+([\d.]+)\s+([\d.]+)"/);
         const width = Number(bounds?.[1]);
         const height = Number(bounds?.[2]);
@@ -91,7 +93,7 @@ try {
         const heading = [...markdown.slice(0, block.index).matchAll(/^## (.+)$/gm)].at(-1)?.[1];
         if (!heading) throw new Error(`Every diagram needs a preceding second-level heading: ${name}`);
         markdown = markdown.slice(0, block.index)
-          + figure(`/assets/diagrams/${stem}.svg`, heading, width, height, lang)
+          + figure(`/assets/diagrams/${stem}.svg`, version, heading, width, height, lang)
           + markdown.slice(block.index + block[0].length);
         diagrams++;
       }

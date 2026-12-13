@@ -51,6 +51,8 @@ The build leaves sources unchanged and writes pages/images to `_rendered`. That 
 
 To avoid Ubuntu AppArmor conflicts with downloaded Chrome, the build explicitly uses Chrome installed on the Ubuntu 24.04 runner and logs its version. It does not disable the sandbox or weaken host policy. Missing or unusable runner Chrome fails the build.
 
+Image URLs carry a hash of the generated SVG; stylesheet/viewer URLs carry the build time. Filenames stay stable while updates request fresh content instead of reusing an old browser cache entry.
+
 Source deletions propagate. Destination `.git` is retained; unchanged content creates no extra publication commit. Direct public file edits are overwritten next sync. Issues, comments and Project state are not file-sync targets.
 
 ## Permissions and key rotation
