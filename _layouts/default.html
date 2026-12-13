@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="{{ page.lang | default: 'ko' }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{{ site.description | escape }}">
+    <title>{{ page.title | escape }} | {{ site.title | escape }}</title>
+    <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
+  </head>
+  <body>
+    <a class="skip" href="#content">{% if page.lang == 'en' %}Skip to content{% else %}본문으로 이동{% endif %}</a>
+    <header>
+      <a class="brand" href="{{ '/' | relative_url }}">{{ site.title }}</a>
+      <nav aria-label="{% if page.lang == 'en' %}Main navigation{% else %}주 메뉴{% endif %}">
+        {% if page.lang == 'en' %}
+        <a href="{{ '/index.en.html' | relative_url }}">Overview</a>
+        <a href="{{ '/development.en.html' | relative_url }}">Game development</a>
+        <a href="{{ '/azure.en.html' | relative_url }}">Azure journey</a>
+        {% else %}
+        <a href="{{ '/' | relative_url }}">프로젝트 소개</a>
+        <a href="{{ '/development.html' | relative_url }}">게임 개발</a>
+        <a href="{{ '/azure.html' | relative_url }}">Azure 구성</a>
+        {% endif %}
+      </nav>
+    </header>
+    <main id="content">{{ content }}</main>
+    <footer>
+      {% if page.lang == 'en' %}Development notes, not a production service.{% else %}개발·학습 기록이며 실제 게임 서비스 사이트가 아닙니다.{% endif %}
+      <a href="https://github.com/Eivissa/AKS-Project-01-docs">GitHub</a>
+    </footer>
+  </body>
+</html>

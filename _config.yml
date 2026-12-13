@@ -1,0 +1,7 @@
+title: AKS Multiplayer Lab
+description: A small multiplayer game, from a local prototype to Azure operations.
+url: https://eivissa.github.io
+baseurl: /AKS-Project-01-docs
+markdown: kramdown
+exclude:
+  - .github
