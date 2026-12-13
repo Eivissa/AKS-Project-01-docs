@@ -17,7 +17,7 @@ lang: ko
     -> 파일 경계 검사 + 검토
     -> GitHub Actions / 대상 저장소 전용 쓰기 deploy key
 공개 문서 저장소
-    -> Jekyll build -> Pages deploy
+    -> Mermaid SVG 생성 -> Jekyll build -> Pages deploy
 HTTPS 문서 사이트
 ```
 
@@ -41,7 +41,13 @@ node scripts\publish-docs.mjs --check
 
 ## 자동으로 보내는 것과 보내지 않는 것
 
-검사기는 허용한 Markdown, 레이아웃·설정·CSS와 일부 이미지, Pages workflow와 Issue 양식만 받는다. 심볼릭·하드링크, 예상 밖 경로와 일부 알려진 비밀 패턴은 차단한다. 모든 민감 정보를 찾아내는 도구는 아니므로 본문과 메타데이터는 사람이 함께 살펴야 한다.
+검사기는 허용한 Markdown, 레이아웃·설정·CSS와 일부 이미지, Pages workflow와 Issue 양식을 받는다. 다이어그램 빌드 스크립트·뷰어와 의존성 manifest/lock도 지정한 경로만 받는다. 임의 JavaScript·SVG 업로드는 허용하지 않는다. 심볼릭·하드링크, 예상 밖 경로와 일부 알려진 비밀 패턴은 차단한다. 모든 민감 정보를 찾아내는 도구는 아니므로 본문과 메타데이터는 사람이 함께 살펴야 한다.
+
+## 아키텍처 그림은 코드로 수정한다
+
+[아키텍처 그림](architecture-diagrams.html)의 한영 Markdown에는 `diagrams: true`와 Mermaid 블록이 있다. 노드와 연결을 수정해 커밋하면 공개 저장소의 표준 Linux 러너가 lockfile대로 공식 Mermaid CLI를 설치하고 SVG를 생성한다. 렌더링 오류가 있으면 배포 전에 실패한다.
+
+빌드는 원본을 고치지 않고 `_rendered`에 페이지와 그림을 만든다. 이 폴더와 `node_modules`는 게시 원본이 아니며 동기화하지 않는다. Jekyll은 생성된 폴더만 읽고 웹에는 그림과 작은 확대 도구를 올린다. 별도 유료 다이어그램 서비스나 외부 렌더링 API는 쓰지 않는다. 공개 러너 실행과 별개로 기존 비공개 원본의 동기화 사용량, artifact·캐시의 비용 조건은 남는다.
 
 원본에서 지운 파일은 공개 저장소에서도 지워진다. 대상의 `.git`은 보존하고 내용이 달라졌을 때만 게시 커밋을 만든다. 공개 파일을 직접 고치면 다음 동기화가 덮어쓰지만, Issues·댓글·Project 상태는 파일 동기화 대상이 아니라 유지된다.
 
@@ -59,6 +65,6 @@ node scripts\publish-docs.mjs --check
 
 Pages의 플랜별 조건과 원본 Actions의 사용량·한도·초과 비용은 따로 봐야 한다. 이곳의 HTTPS는 문서용이며 게임 서버나 WSS를 제공하지 않는다. Issue 양식 파일을 게시한 것과 로그인한 사용자가 실제로 제출해 본 것도 별도 확인이다.
 
-공식 자료 확인일 **2026-12-13**: [Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages), [deploy key 관리](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys).
+공식 자료 확인일 **2026-12-13**: [Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages), [deploy key 관리](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys), [Mermaid CLI](https://github.com/mermaid-js/mermaid-cli).
 
 [공개 WBS](wbs.html) · [AI 상호 작용](ai-collaboration.html) · [배포 대상 구분](delivery.html)

@@ -12,6 +12,8 @@ Game code and Azure operations cover too much ground for one article, so the
 notes are grouped by topic. Read them in order or start with the piece you need.
 [Working with AI](ai-collaboration.en.html) provides the background between them.
 
+For a visual starting point, open the [architecture diagrams](architecture-diagrams.en.html).
+
 ## 1. Design and run the game on two screens
 
 | Order | Chapter | Reader outcome |

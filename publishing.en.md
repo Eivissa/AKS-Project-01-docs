@@ -17,7 +17,7 @@ Private game source / public-docs
     -> boundary validation + review
     -> Actions / destination-only write deploy key
 Public documentation repository
-    -> Jekyll build -> Pages deploy
+    -> Mermaid SVG generation -> Jekyll build -> Pages deploy
 HTTPS documentation website
 ```
 
@@ -41,7 +41,13 @@ Commands require the game source root; these tools are not shipped in the public
 
 ## Publication boundary
 
-Validation permits approved root Markdown, layout/configuration, CSS/some images, the Pages workflow and issue forms. It rejects symbolic/hard links, unexpected paths and some recognizable credential patterns. **It is not comprehensive DLP; human disclosure review remains required.**
+Validation permits approved root Markdown, layout/configuration, CSS/some images, the Pages workflow and issue forms. Diagram build/viewer scripts and dependency manifest/lock are permitted only at exact reviewed paths, not as arbitrary JavaScript or SVG uploads. It rejects symbolic/hard links, unexpected paths and some recognizable credential patterns. **It is not comprehensive DLP; human disclosure review remains required.**
+
+## Editing architecture drawings as code
+
+The bilingual [architecture drawings](architecture-diagrams.en.html) have `diagrams: true` and Mermaid blocks in Markdown. Commit changes to nodes/connections; the public repository's standard Linux runner installs the official Mermaid CLI from the lockfile and generates SVGs. Rendering errors fail before deployment.
+
+The build leaves sources unchanged and writes pages/images to `_rendered`. That directory and `node_modules` are not authoring inputs and are not synchronized. Jekyll reads only the generated directory; the website receives drawings and a small zoom viewer. No paid diagram service or external rendering API is used. Existing private-source sync usage and artifact/cache billing conditions remain separate from public runner execution.
 
 Source deletions propagate. Destination `.git` is retained; unchanged content creates no extra publication commit. Direct public file edits are overwritten next sync. Issues, comments and Project state are not file-sync targets.
 
@@ -59,6 +65,6 @@ Check boundary validation, destination checkout, push, Jekyll, Pages and actual 
 
 Pages eligibility and private-source Actions quotas/overages still need separate checks. Documentation HTTPS does not host the game or provide WSS. Likewise, publishing an issue form is different from testing an actual signed-in submission.
 
-References checked **2026-12-13**: [Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages), [deploy keys](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys).
+References checked **2026-12-13**: [Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages), [deploy keys](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys), [Mermaid CLI](https://github.com/mermaid-js/mermaid-cli).
 
 [WBS](wbs.en.html) · [AI interactions](ai-collaboration.en.html) · [Delivery targets](delivery.en.html)

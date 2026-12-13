@@ -1,0 +1,17 @@
+{
+  "name": "aks-multiplayer-public-docs",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build:diagrams": "node .github/scripts/render-diagrams.mjs"
+  },
+  "devDependencies": {
+    "@mermaid-js/mermaid-cli": "12.2.0"
+  },
+  "dependencies": {
+    "aks-multiplayer-project": "file:.."
+  }
+}

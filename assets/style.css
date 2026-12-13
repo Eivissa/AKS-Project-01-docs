@@ -22,6 +22,19 @@ blockquote { border-left: .25rem solid #075ab5; margin-left: 0; padding-left: 1r
 footer { border-top: 1px solid #b7c5d9; padding-top: 1rem; font-size: .9rem; }
 .skip { position: absolute; top: -100px; }
 .skip:focus { top: 0; padding: .5rem; background: #fff; }
+.architecture-diagram { margin: 1.25rem 0 2rem; min-width: 0; border: 1px solid #b7c5d9; border-radius: .75rem; overflow: hidden; }
+.diagram-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: .75rem; }
+.diagram-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.diagram-controls[hidden] { display: none; }
+.diagram-controls button { min-height: 44px; padding: .4rem .7rem; font: inherit; color: inherit; background: transparent; border: 1px solid #7890ae; border-radius: .4rem; cursor: pointer; }
+.diagram-controls button:disabled { opacity: .5; cursor: default; }
+.diagram-controls output { min-width: 3.5rem; text-align: center; font-variant-numeric: tabular-nums; }
+.diagram-viewport { max-height: 70vh; overflow: auto; overscroll-behavior: contain; background: #fff; color-scheme: light; }
+.diagram-viewport img { display: block; max-width: none; height: auto; }
+.architecture-diagram figcaption { padding: .65rem .85rem; font-size: .9rem; }
+.diagram-status:not(:empty) { padding: .75rem; border-top: 1px solid #b7c5d9; }
+.diagram-status:empty { margin: 0; }
+.diagram-viewport:focus-visible, .diagram-controls button:focus-visible { outline: 3px solid #075ab5; outline-offset: -3px; }
 @media (prefers-color-scheme: dark) {
   :root { color: #e2eaf7; background: #101927; }
   a { color: #8dbfff; }

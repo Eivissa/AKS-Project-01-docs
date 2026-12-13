@@ -8,6 +8,8 @@ lang: en
 
 [한국어](architecture.html) · [Handbook](development.en.html)
 
+The [zoomable architecture diagrams](architecture-diagrams.en.html) bring the overview, game traffic and Azure placement together on one page.
+
 Even one disappearing coin involves several pieces: a client sends a direction, the server calculates movement and collection, and the clients draw the result. The code is divided around that flow.
 
 ## Separate responsibilities, not just folders
