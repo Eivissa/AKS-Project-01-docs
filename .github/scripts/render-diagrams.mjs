@@ -80,7 +80,15 @@ try {
         const input = join(temporary, `${stem}.mmd`);
         const target = join(output, "assets", "diagrams", `${stem}.svg`);
         await mkdir(join(output, "assets", "diagrams"), { recursive: true });
-        await writeFile(input, block[1]);
+        let mermaid = block[1];
+        for (const image of block[1].matchAll(/\bimg:\s*"([^"]+)"/g)) {
+          if (!/^assets\/azure-icons\/[a-z-]+\.svg$/.test(image[1])) {
+            throw new Error(`Diagram images must use reviewed local Azure icons: ${image[1]}`);
+          }
+          const icon = await readFile(join(root, ...image[1].split("/")));
+          mermaid = mermaid.replaceAll(`"${image[1]}"`, `"data:image/svg+xml;base64,${icon.toString("base64")}"`);
+        }
+        await writeFile(input, mermaid);
         execFileSync(process.execPath, [cli, "-i", input, "-o", target, "-c", config, "-b", "transparent", "--quiet"], { stdio: "inherit" });
         const svg = await readFile(target, "utf8");
         const version = createHash("sha256").update(svg).digest("hex").slice(0, 12);

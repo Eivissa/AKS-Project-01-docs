@@ -43,9 +43,13 @@ Commands require the game source root; these tools are not shipped in the public
 
 Validation permits approved root Markdown, layout/configuration, CSS/some images, the Pages workflow and issue forms. Diagram build/viewer scripts and dependency manifest/lock are permitted only at exact reviewed paths, not as arbitrary JavaScript or SVG uploads. It rejects symbolic/hard links, unexpected paths and some recognizable credential patterns. **It is not comprehensive DLP; human disclosure review remains required.**
 
+The only SVG-source exception is ten official icons for the Azure details. Each exact `assets/azure-icons` filename must match the reviewed Microsoft original's SHA-256 (normalizing line endings only). Other SVGs and altered files with approved names are rejected. Adding/updating an icon requires reviewing its official source/terms and updating the original, allowlist, hash and tests together.
+
 ## Editing architecture drawings as code
 
 The bilingual [architecture drawings](architecture-diagrams.en.html) have `diagrams: true` and Mermaid blocks in Markdown. Commit changes to nodes/connections; the public repository's standard Linux runner installs the official Mermaid CLI from the lockfile and generates SVGs. Rendering errors fail before deployment.
+
+Azure product nodes use Mermaid's `img: "assets/azure-icons/aks.svg"`, `h: 48`, `constraint: "on"` syntax. Only during the build, local official SVGs are embedded as data URIs, making completed drawings independent of icon servers or relative image URLs. Preserve aspect ratio and show the product name beside its icon. Sources and permitted documentation use are recorded on the [diagram page](architecture-diagrams.en.html#icon-sources).
 
 The build leaves sources unchanged and writes pages/images to `_rendered`. That directory and `node_modules` are not authoring inputs and are not synchronized. Jekyll reads only the generated directory; the website receives drawings and a small zoom viewer. No paid diagram service or external rendering API is used. Existing private-source sync usage and artifact/cache billing conditions remain separate from public runner execution.
 

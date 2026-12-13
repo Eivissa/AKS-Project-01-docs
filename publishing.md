@@ -43,9 +43,13 @@ node scripts\publish-docs.mjs --check
 
 검사기는 허용한 Markdown, 레이아웃·설정·CSS와 일부 이미지, Pages workflow와 Issue 양식을 받는다. 다이어그램 빌드 스크립트·뷰어와 의존성 manifest/lock도 지정한 경로만 받는다. 임의 JavaScript·SVG 업로드는 허용하지 않는다. 심볼릭·하드링크, 예상 밖 경로와 일부 알려진 비밀 패턴은 차단한다. 모든 민감 정보를 찾아내는 도구는 아니므로 본문과 메타데이터는 사람이 함께 살펴야 한다.
 
+Azure 상세 그림용 공식 아이콘 10개만 예외로 둔다. `assets/azure-icons`의 지정한 파일명과 검토한 Microsoft 원본의 SHA-256을 함께 검사한다(줄바꿈만 정규화). 다른 SVG나 이름만 같은 변조 파일은 게시하지 않는다. 아이콘 교체·추가는 공식 출처와 이용 조건을 다시 확인한 뒤 원본·허용 목록·해시·시험을 함께 고치는 작업이다.
+
 ## 아키텍처 그림은 코드로 수정한다
 
 [아키텍처 그림](architecture-diagrams.html)의 한영 Markdown에는 `diagrams: true`와 Mermaid 블록이 있다. 노드와 연결을 수정해 커밋하면 공개 저장소의 표준 Linux 러너가 lockfile대로 공식 Mermaid CLI를 설치하고 SVG를 생성한다. 렌더링 오류가 있으면 배포 전에 실패한다.
+
+Azure 제품 노드는 Mermaid의 `img: "assets/azure-icons/aks.svg"`, `h: 48`, `constraint: "on"` 형식을 쓴다. 빌드할 때만 로컬 공식 SVG를 data URI로 넣으므로 완성된 그림은 외부 아이콘 서버나 상대 이미지 경로에 의존하지 않는다. 아이콘 비율은 유지하고 제품명은 옆에 적는다. 출처와 허용된 문서용 사용 범위는 [그림 페이지](architecture-diagrams.html#icon-sources)에 기록했다.
 
 빌드는 원본을 고치지 않고 `_rendered`에 페이지와 그림을 만든다. 이 폴더와 `node_modules`는 게시 원본이 아니며 동기화하지 않는다. Jekyll은 생성된 폴더만 읽고 웹에는 그림과 작은 확대 도구를 올린다. 별도 유료 다이어그램 서비스나 외부 렌더링 API는 쓰지 않는다. 공개 러너 실행과 별개로 기존 비공개 원본의 동기화 사용량, artifact·캐시의 비용 조건은 남는다.
 

@@ -30,6 +30,7 @@ the source of truth for current status**.
 | DOC-09 | [AI collaboration and detailed component handbook](https://github.com/Eivissa/AKS-Project-01-docs/issues/10) |
 | DOC-10 | [Revise the prose as a development journal](https://github.com/Eivissa/AKS-Project-01-docs/issues/11) |
 | DOC-11 | [Zoomable architecture diagrams for the website](https://github.com/Eivissa/AKS-Project-01-docs/issues/12) |
+| DOC-12 | [Official Azure icons, network and access details](https://github.com/Eivissa/AKS-Project-01-docs/issues/13) |
 
 The [handbook](development.en.html) and [AI collaboration story](ai-collaboration.en.html)
 connect these topics. Listing a task does not complete it; consult issues for
