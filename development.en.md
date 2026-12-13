@@ -1,48 +1,61 @@
 ---
 layout: default
-title: Game development and local verification
+title: Detailed component handbook
 lang: en
 ---
 
 [한국어](development.html) · [Overview](index.en.html)
 
-# Game development and local verification
+# Detailed component handbook
 
-Implementation cross-check: **2026-12-13**. Publishing this article is not a game
-execution test.
+Baseline: **2026-12-13**. Individual chapters explain the major elements of this
+small game and Azure environment—not a completed commercial-game feature set.
+Start with the [AI collaboration story](ai-collaboration.en.html) to see how
+user questions and approvals connected the stages.
 
-## Why the server makes decisions
+## 1. Design and run the game on two screens
 
-If clients could decide positions or scores, modified inputs could change match
-results. Here clients send movement directions only. The Node.js/TypeScript
-server manages speed, boundaries, coin collection, scores and time.
+| Order | Chapter | Reader outcome |
+| --- | --- | --- |
+| 1 | [Design, rules, UI and assets](game-design.en.html) | Play loop, UI states, rights, accessibility/localization |
+| 2 | [Architecture and status](architecture.en.html) | Responsibilities, flow, implementation versus goals |
+| 3 | [Server and protocol](game-server.en.html) | Authority, messages, timing, input/resource limits |
+| 4 | [Godot client](godot-client.en.html) | Scenes, GDScript, input, rendering, connection |
+| 5 | [Browser test UI](browser-client.en.html) | Canvas, header differences, Origin, remote UI |
+| 6 | [Windows setup/testing](local-development.en.html) | Installation, two tabs, real engines, evidence layers |
 
-```text
-Godot / browser → movement direction → WebSocket game server
-Godot / browser ← authoritative state ← WebSocket game server
-```
+## 2. Grow from a game into a service
 
-Godot uses `WebSocketPeer` and JSON, not Godot high-level multiplayer RPC or
-Socket.IO. The browser client remains available for testing.
+| Order | Chapter | Reader outcome |
+| --- | --- | --- |
+| 7 | [Lobby API](lobby-api.en.html) | Current health versus future HTTP responsibilities |
+| 8 | [Identity, sessions and tickets](identity.en.html) | User/operator/CI identity, expiry, single consumption |
+| 9 | [Matching, allocation and lifecycle](matchmaking.en.html) | Fleet, Ready/Allocated, capacity, retirement/draining |
+| 10 | [Data and durable results](persistence.en.html) | Memory, persistence, idempotency, backup/recovery |
+| 11 | [Admission, secrets and TLS](security.en.html) | Origin, tokens, CSI, WSS, Pod/hostPort boundaries |
 
-## Current match flow
+These chapters include **design for unimplemented features**. Today's lobby is
+health-only, the shared token is not an account/single-use ticket, and matches
+are in memory.
 
-1. A match can start with at least two connected players.
-2. The server decides movement and coin scores during a 60-second match.
-3. New players cannot join during the match.
-4. Final scores and results include tied winners.
-5. Players can replay if at least two remain connected.
+## 3. Configure and operate Azure
 
-The lobby API currently provides health checks, not login, matchmaking or
-allocation APIs. The private-test shared token is not per-user authentication or
-a single-use join ticket.
+| Order | Chapter | Reader outcome |
+| --- | --- | --- |
+| 12 | [Containers, images and CI/CD](delivery.en.html) | Source snapshots, digests, permissions, scanning/rollback, client delivery |
+| 13 | [Azure/AKS configuration gates](azure.en.html) | Approval, IaC, networking/identity, Agones, actual-match evidence |
+| 14 | [VPN/DNS/NRPT troubleshooting](troubleshooting.en.html) | Separate private routing, resolution, TLS and permission |
+| 15 | [Observability, incidents, maintenance and cost](operations.en.html) | Log limits, match protection, alerts, teardown/recovery |
+| 16 | [Documentation and automatic publication](publishing.en.html) | Curated source, least-privilege mirroring, Pages, WBS |
 
-## Separate verification layers
+## Questions for every chapter
 
-- TypeScript checks and server regression tests verify code-level behavior.
-- Actual Godot processes and Docker containers require separate execution tests.
-- Ready AKS Pods alone do not prove a successful two-player match.
-- Remote access requires game WSS/TLS plus authentication and authorization checks.
+- **What exists?** Separate implementation, recorded execution and design.
+- **Why this choice?** Explain limited scope, trust boundaries and user constraints.
+- **What can AI help with?** Suggested requests are reusable examples, not quotations.
+- **What proves it?** Distinguish commands, responses, screens, logs and measurement.
+- **What remains?** Publishing docs does not prove game, engine, Docker, AKS or production success.
 
-Subsequent articles will pair reproduction steps with actual measurements;
-successful documentation deployment is not successful game deployment.
+Each chapter dates its external references. Commands requiring original game-source
+access are distinguished from public-doc-only work. The [public WBS](wbs.en.html)
+tracks progress, verification and live publication evidence.

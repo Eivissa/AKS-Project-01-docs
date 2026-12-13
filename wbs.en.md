@@ -12,10 +12,10 @@ Use the [public documentation Project](https://github.com/users/Eivissa/projects
 and [issues](https://github.com/Eivissa/AKS-Project-01-docs/issues) to plan writing,
 updates and verification. This is separate from the private game-development WBS;
 internal tasks and operational logs are not copied.
-This page describes the workflow and initial tasks; **the Project and issues are
+This page describes the workflow and tasks; **the Project and issues are
 the source of truth for current status**.
 
-## Initial work breakdown
+## Documentation work breakdown
 
 | WBS | Documentation task |
 | --- | --- |
@@ -27,9 +27,11 @@ the source of truth for current status**.
 | DOC-06 | [VPN, DNS and NRPT troubleshooting](https://github.com/Eivissa/AKS-Project-01-docs/issues/6) |
 | DOC-07 | [Deployment, operations and cost management](https://github.com/Eivissa/AKS-Project-01-docs/issues/7) |
 | DOC-08 | [Documentation authoring and automated publication](https://github.com/Eivissa/AKS-Project-01-docs/issues/8) |
+| DOC-09 | [AI collaboration and detailed component handbook](https://github.com/Eivissa/AKS-Project-01-docs/issues/10) |
 
-The existing introductions are starting points, not completed and verified
-detailed guides.
+The [handbook](development.en.html) and [AI collaboration story](ai-collaboration.en.html)
+connect these topics. Listing a task does not complete it; consult issues for
+review/publication evidence and current status.
 
 ## Registering a task
 

@@ -13,7 +13,7 @@ lang: ko
 비공개 게임 개발 WBS와 별개이며 내부 작업·운영 로그를 복사하지 않습니다.
 이 페이지는 관리 방법과 작업 목록이고, **최신 상태는 Project와 각 이슈가 기준**입니다.
 
-## 초기 작업 목록
+## 문서 작업 목록
 
 | WBS | 문서 작업 |
 | --- | --- |
@@ -25,8 +25,10 @@ lang: ko
 | DOC-06 | [VPN·DNS·NRPT 문제 해결](https://github.com/Eivissa/AKS-Project-01-docs/issues/6) |
 | DOC-07 | [배포·운영·비용 관리](https://github.com/Eivissa/AKS-Project-01-docs/issues/7) |
 | DOC-08 | [문서 작성·자동 게시 가이드](https://github.com/Eivissa/AKS-Project-01-docs/issues/8) |
+| DOC-09 | [AI 협업 사례·구성요소별 상세 가이드](https://github.com/Eivissa/AKS-Project-01-docs/issues/10) |
 
-기존 소개 글은 출발점입니다. 상세 가이드가 작성·검증되기 전에는 해당 작업을 완료로 보지 않습니다.
+[전체 가이드](development.html)와 [AI 협업 사례](ai-collaboration.html)가 각 주제를 연결합니다.
+표의 존재만으로 완료를 뜻하지 않으며, 실제 검토·게시 증거와 최신 상태는 이슈에서 확인합니다.
 
 ## 새 작업 등록
 

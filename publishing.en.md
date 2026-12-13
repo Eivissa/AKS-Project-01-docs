@@ -1,0 +1,68 @@
+---
+layout: default
+title: "Public authoring and automated GitHub Pages publication"
+lang: en
+---
+
+# Public authoring and automated GitHub Pages publication
+
+[한국어](publishing.html) · [Handbook](development.en.html)
+
+Baseline: **2026-12-13**. Describes this site's actual publication design.
+
+## A user constraint shaped the architecture
+
+Game code needed to stay private while development notes became public. A separate repository created a disclosure boundary but raised the user's concern about synchronizing every update. The solution was **one curated authoring folder in the source repository, automatically mirrored after checks/review**.
+
+```text
+Private game source / public-docs
+    -> boundary validation + review
+    -> Actions / destination-only write deploy key
+Public documentation repository
+    -> Jekyll build -> Pages deploy
+HTTPS documentation website
+```
+
+Neither game source nor private Git history is copied. The [GitHub-provided domain](https://eivissa.github.io/AKS-Project-01-docs/) needs no separate domain purchase.
+
+## Authoring sequence
+
+1. Define scope, acceptance and ownership in the [WBS](wbs.en.html).
+2. Edit Korean/English pages together in source `public-docs`. Articles are root Markdown files with `layout`, `title`, `lang` frontmatter.
+3. Align reciprocal language links, handbook entries and related pages. Site links target generated `.html`.
+4. Separate implementation, records, plans, reference dates, results and limits; remove secrets, account/address details and raw logs.
+5. Run checks below, then commit/publish only the intended files.
+6. Verify both Actions pipelines and **live HTTPS text, language switching and links**; record evidence in WBS.
+
+```powershell
+node --test tests\publish-docs.test.mjs
+node scripts\publish-docs.mjs --check
+```
+
+Commands require the game source root; these tools are not shipped in the public documentation repository.
+
+## Publication boundary
+
+Validation permits approved root Markdown, layout/configuration, CSS/some images, the Pages workflow and issue forms. It rejects symbolic/hard links, unexpected paths and some recognizable credential patterns. **It is not comprehensive DLP; human disclosure review remains required.**
+
+Source deletions propagate. Destination `.git` is retained; unchanged content creates no extra publication commit. Direct public file edits are overwritten next sync. Issues, comments and Project state are not file-sync targets.
+
+## Permissions and key rotation
+
+The workflow reads source and uses a write deploy key restricted to one destination. Secrets are not used in PR runs; repository/default-branch guards and serialized publishing constrain execution. Azure credentials are unnecessary.
+
+Rotate through a new scoped key → destination public-key registration → source Actions secret replacement → approved verified publication → old-key revocation. Keep private keys out of files/issues/logs and clean temporary material. Missing-key failures must surface.
+
+## Failure and rollback
+
+Check boundary validation, destination checkout, push, Jekyll, Pages and actual URLs/cache in sequence. Fix/revert in the authoring source and republish, not only in the generated destination. Deleting a leaked secret from text is insufficient: revoke/rotate and follow incident handling.
+
+## AI collaboration, costs and limits
+
+Suggested prompt: “Keep one authoring source without copying game code/private history. Verify allowlists, deletion propagation, least privilege, no-change behavior and live Pages links.”
+
+Check plan-specific Pages eligibility and private-source Actions quotas/overages separately. Documentation HTTPS does not host game servers or provide WSS. Publishing issue-form files is not testing a signed-in user's form submission.
+
+References checked **2026-12-13**: [Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages), [deploy keys](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys).
+
+[WBS](wbs.en.html) · [AI interactions](ai-collaboration.en.html) · [Delivery targets](delivery.en.html)

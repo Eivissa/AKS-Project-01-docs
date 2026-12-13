@@ -2,10 +2,14 @@
 
 [English](README.md)
 
-작은 멀티플레이 게임 개발과 Azure 구성 과정을 정리하는 공개 문서 저장소입니다.
+사용자가 목표·질문·제약·승인을 정하고 AI의 조사·구현·검증·문서화 도움으로
+멀티플레이 게임과 Azure 환경을 구성하는 과정을 정리합니다.
 게임 코드 저장소가 아니라 자동 생성되는 문서 게시 대상입니다.
 
 - [문서 사이트](https://eivissa.github.io/AKS-Project-01-docs/)
+- [AI와 어떻게 협업했는가](https://eivissa.github.io/AKS-Project-01-docs/ai-collaboration.html)
+- [구성요소별 상세 가이드](https://eivissa.github.io/AKS-Project-01-docs/development.html)
+- [작성·자동 게시 안내](https://eivissa.github.io/AKS-Project-01-docs/publishing.html)
 - [공개 문서 WBS](https://github.com/users/Eivissa/projects/6)
 - [문서 작성·갱신 작업](https://github.com/Eivissa/AKS-Project-01-docs/issues)
 - [새 문서 작업 등록](https://github.com/Eivissa/AKS-Project-01-docs/issues/new?template=documentation.yml)
