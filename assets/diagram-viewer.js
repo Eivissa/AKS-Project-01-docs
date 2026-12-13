@@ -13,11 +13,12 @@ for (const figure of document.querySelectorAll("[data-diagram]")) {
   function update(next, preserveCenter = true) {
     const x = (viewport.scrollLeft + viewport.clientWidth / 2) / scale;
     const y = (viewport.scrollTop + viewport.clientHeight / 2) / scale;
-    scale = Math.max(0.1, Math.min(4, next));
+    const minimum = Math.min(0.1, Math.max(1, viewport.clientWidth) / width);
+    scale = Math.max(minimum, Math.min(4, next));
     image.style.width = `${width * scale}px`;
     output.value = `${Math.round(scale * 100)}%`;
     zoomIn.disabled = scale >= 4;
-    zoomOut.disabled = scale <= 0.1;
+    zoomOut.disabled = scale <= minimum;
     viewport.scrollLeft = preserveCenter ? x * scale - viewport.clientWidth / 2 : 0;
     viewport.scrollTop = preserveCenter ? y * scale - viewport.clientHeight / 2 : 0;
   }
