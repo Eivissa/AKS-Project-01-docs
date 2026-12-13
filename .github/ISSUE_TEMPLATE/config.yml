@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 공개 문서 WBS / Public documentation Project
+    url: https://github.com/users/Eivissa/projects/6
+    about: 문서 작업의 상태·우선순위·완료 기준을 확인합니다. View task status and acceptance criteria.
+  - name: WBS 관리 안내 / WBS workflow guide
+    url: https://eivissa.github.io/AKS-Project-01-docs/wbs.html
+    about: 새 작업 등록부터 실제 게시 검증까지의 절차입니다. Read the documentation workflow.

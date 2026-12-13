@@ -26,6 +26,8 @@ client share a TCP WebSocket/JSON protocol.
    decisions and client responsibilities.
 2. [The Azure journey](azure.en.html): separating infrastructure, access,
    deployment and operational verification.
+3. [Public documentation WBS](wbs.en.html): planned articles, updates and
+   publication acceptance criteria.
 
 ## Implementation versus goals
 

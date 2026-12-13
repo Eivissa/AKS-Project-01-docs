@@ -1,0 +1,75 @@
+name: 문서 작성·갱신 / Documentation task
+description: 공개 문서의 새 글·수정·검증 작업을 등록합니다. Plan a public documentation update.
+title: "[DOC] "
+labels: ["documentation", "wbs"]
+projects: ["Eivissa/6"]
+assignees: ["Eivissa"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        공개 문서 전용 WBS입니다. 비밀·계정 정보·내부 운영 로그를 올리지 마세요.
+        Public documentation only. Do not include credentials, account information or internal logs.
+        등록 후 관리자가 다음 DOC-NN ID·우선순위·Project 상태를 지정합니다.
+        A maintainer assigns the next DOC-NN ID, priority and Project status during triage.
+  - type: input
+    id: target
+    attributes:
+      label: 대상 문서 / Target page
+      description: 공개 페이지 URL 또는 작성할 새 문서의 주제. Public URL or proposed article.
+      placeholder: https://eivissa.github.io/AKS-Project-01-docs/
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 문서 영역 / Area
+      options:
+        - 프로젝트·아키텍처 / Overview and architecture
+        - 게임 개발 / Game development
+        - 로컬 실행·검증 / Local setup and verification
+        - Azure·AKS·Agones / Azure deployment
+        - 문제 해결 / Troubleshooting
+        - 운영·비용 / Operations and cost
+        - 문서 게시·관리 / Documentation publishing
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 목적·변경 범위 / Goal and scope
+      description: 독자가 얻을 결과와 이번에 포함·제외할 내용을 적습니다. Define reader outcomes and boundaries.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 완료 기준 / Acceptance criteria
+      value: |
+        - [ ] 요청한 내용을 공개 가능한 예시로 작성 / Write the requested content using public-safe examples
+        - [ ] 한영 문서·언어 전환·내부 링크 일치 / Align bilingual pages and links
+        - [ ] 공식 출처·확인일·실제 검증·남은 제약 구분 / Record sources, dates, actual checks and limitations
+        - [ ] 자동 게시 성공·실제 HTTPS 페이지 확인 후 URL 기록 / Verify publication and record the live URL
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 근거·검증 계획 / Evidence and verification plan
+      description: 공개 가능한 공식 근거와 검증 방법을 적고, 미실행 검증은 구분합니다. Separate planned checks from actual results.
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: 선행 작업·제약 / Dependencies and limitations
+      description: 관련 공개 이슈와 의존성을 적고, 없으면 없음이라고 적습니다. Link public dependencies or write None.
+    validations:
+      required: true
+  - type: checkboxes
+    id: public-safety
+    attributes:
+      label: 공개 범위 확인 / Public disclosure check
+      options:
+        - label: 비밀·계정 정보·민감한 운영 자료를 포함하지 않았습니다. No credentials, account information or sensitive operational material.
+          required: true
