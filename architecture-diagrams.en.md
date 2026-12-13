@@ -109,6 +109,8 @@ Records include workloads/CSI, health/401 through the protected tunnel, two Godo
 
 Boxes distinguish the PC, Azure service area, VNet and subnets. The outer Azure box does not represent one customer subscription or physical placement; managed AKS control plane and customer nodes are distinct. Subscriptions/resource groups are ownership/management boundaries, not packet filters. Actual IPs, CIDRs, resource names and account identifiers are withheld; labels describe roles. The node resource group and service resource group are not combined into an imaginary firewall.
 
+**"Remote WSS path not configured"** means developers can test the game through a tunnel, but ordinary players do not yet have an Internet connection path. WSS is encrypted WebSocket game communication; public access needs a connection address, TLS certificate, routing to the game server and access controls.
+
 - **N/P and an arrow**: request initiator → destination, numbered in the [port table](#ports). Responses return on the established connection; arrows do not grant reverse new connections. Only the two-headed WebSocket arrow describes input/state exchange.
 - **X and a × endpoint**: a path denied by configuration, not a claim that every port was tested.
 - **C and a line without arrows**: configuration, identity binding or environment injection, not a separate TCP port.
