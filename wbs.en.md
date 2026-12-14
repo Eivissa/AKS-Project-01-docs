@@ -32,6 +32,7 @@ the source of truth for current status**.
 | DOC-11 | [Zoomable architecture diagrams for the website](https://github.com/Eivissa/AKS-Project-01-docs/issues/12) |
 | DOC-12 | [Official Azure icons, network and access details](https://github.com/Eivissa/AKS-Project-01-docs/issues/13) |
 | DOC-13 | [Game protocols, synchronization algorithms and network diagrams](https://github.com/Eivissa/AKS-Project-01-docs/issues/14) |
+| DOC-14 | [Current game/infrastructure CI/CD and approval-gated adoption](https://github.com/Eivissa/AKS-Project-01-docs/issues/15) |
 
 The [handbook](development.en.html) and [AI collaboration story](ai-collaboration.en.html)
 connect these topics. Listing a task does not complete it; consult issues for

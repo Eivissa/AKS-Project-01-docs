@@ -30,6 +30,7 @@ lang: ko
 | DOC-11 | [웹에서 확대할 수 있는 아키텍처 그림](https://github.com/Eivissa/AKS-Project-01-docs/issues/12) |
 | DOC-12 | [Azure 공식 아이콘·네트워크·접근 권한 상세 그림](https://github.com/Eivissa/AKS-Project-01-docs/issues/13) |
 | DOC-13 | [게임 통신 프로토콜·동기화 알고리즘과 네트워크 그림](https://github.com/Eivissa/AKS-Project-01-docs/issues/14) |
+| DOC-14 | [게임·인프라 CI/CD 현재 상태와 승인형 도입 가이드](https://github.com/Eivissa/AKS-Project-01-docs/issues/15) |
 
 [전체 가이드](development.html)와 [AI 협업 사례](ai-collaboration.html)가 각 주제를 연결합니다.
 표의 존재만으로 완료를 뜻하지 않으며, 실제 검토·게시 증거와 최신 상태는 이슈에서 확인합니다.

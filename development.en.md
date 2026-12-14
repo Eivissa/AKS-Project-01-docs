@@ -14,6 +14,8 @@ notes are grouped by topic. Read them in order or start with the piece you need.
 
 For a visual starting point, open the [architecture diagrams](architecture-diagrams.en.html).
 The [game networking guide](game-networking.en.html) adds protocol layers and synchronization techniques such as prediction/interpolation, with diagrams.
+For current automated checks and approval-gated delivery plans, start with
+[game and infrastructure CI/CD](cicd.en.html).
 
 ## 1. Design and run the game on two screens
 
@@ -49,12 +51,14 @@ are in memory.
 | 14 | [VPN/DNS/NRPT troubleshooting](troubleshooting.en.html) | Separate private routing, resolution, TLS and permission |
 | 15 | [Observability, incidents, maintenance and cost](operations.en.html) | Log limits, match protection, alerts, teardown/recovery |
 | 16 | [Documentation and automatic publication](publishing.en.html) | Curated source, least-privilege mirroring, Pages, WBS |
+| 17 | [Game and infrastructure CI/CD](cicd.en.html) | Current jobs/evidence boundaries, real-client CI, approved infrastructure changes and acceptance |
 
 ## Reading the record
 
 The articles use code and work records from **2026-12-13**, distinguishing
 implemented behavior, recorded runs and future work. References are linked at
 the end of each article. This is not a complete commercial-game feature set.
+The CI/CD guide and its handbook links were added on **2026-12-14**.
 
 Some commands need access to the private game source; this documentation
 repository alone cannot run it. Article updates and publication checks are

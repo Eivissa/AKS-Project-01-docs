@@ -10,6 +10,10 @@ lang: en
 
 Moving the game to Azure does not produce every deliverable at once. Server images, the client a player receives and these articles are built differently.
 
+See [game and infrastructure CI/CD](cicd.en.html) for current automation and the
+stages still to connect. This article explains deliverables and delivery; the
+new guide separates running checks from the approval-gated roadmap.
+
 ## Separate deliverables
 
 Game/lobby servers target Node.js containers. Godot produces a separate executable; the browser produces static assets; documentation produces a Jekyll site. Success for one does not establish another.

@@ -42,6 +42,12 @@ Static checks and what-if do not guarantee provisioning, policy, capacity or
 data access. Do not blindly rerun first-provisioning procedures against an
 existing environment; change only the reviewed incremental scope.
 
+Automation still separates checks from application. The
+[infrastructure CI/CD sequence](cicd.en.html), documented on **2026-12-14**,
+starts with credential-free PR checks, then planned changes, human approval,
+incremental apply, acceptance and drift inspection. Existing Bicep and manual
+deployment records do not establish an automated infrastructure pipeline.
+
 ## 3. Separate foundation from private operator access
 
 AKS, ACR, identities and networking do not guarantee the operator can reach a
