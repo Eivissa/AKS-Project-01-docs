@@ -9,16 +9,23 @@ diagrams: true
 
 [한국어](architecture-diagrams.html) · [Read the architecture](architecture.en.html)
 
-Putting the game screen and all of Azure into one drawing would make both harder to read. Start with the overview and match flow; Azure is separated into placement, network details and AKS internals. Diagrams start at their original size: on a small screen, scroll inside them or choose **Fit width**. **Open large** opens just the drawing in a new tab.
+**Lab 04 companion — goal:** trace game, operator and secret paths independently.
+**Prerequisites:** none for the public diagrams; authorized source for code checks.
+Use **Fit width**, 100%–400% zoom and **Open large**. Drag an enlarged drawing
+to pan; touch and keyboard scrolling still work. Fit may scale below 100%.
 
 [Overview](#overview) · [Game traffic](#game-flow) · [Azure summary](#azure-layout) · **[Azure network details](#azure-network)** · [AKS internals](#aks-detail) · [Ports](#ports) · [Access and permissions](#access) · [Updating](#updating)
 
-In the summary drawings (1 and 3), **solid lines describe current code or reviewed configuration relationships**. **Dashed lines and “planned” labels are not implemented connections**. Detailed drawings use their own legend below. Azure placement summarizes records, not live health. Baseline: **2026-12-13**.
+Complete tasks 1–7 below. Solid summary lines show reviewed code/configuration;
+dashed/planned lines are design. Topology baseline: **2026-12-13**, retained as
+an exercise, not live health. Local source review: **2026-12-15**; optional direct
+TLS/draining now exist locally but do not prove deployed remote WSS.
 
 <a id="overview"></a>
 ## 1. Overview — clients draw, the server decides
 
-Godot and the browser send directions to the same server. Positions, coins, scores and time for one room live in server memory, and the server decides the result. The separate lobby HTTP API only exposes health today. The dashed login/matching path is future work.
+**1. Trace** a direction input to the server's in-memory room. Mark the dashed
+login/matching/storage paths **DESIGN**.
 
 ```mermaid
 flowchart TD
@@ -33,12 +40,14 @@ flowchart TD
   class A,D planned
 ```
 
-Current admission uses a private-test shared token, not accounts or expiring, single-use tickets. Browser Origin is not user authentication either. See [admission protection](security.en.html) and [identity design](identity.en.html).
+Expected: server-owned scores; lobby health only. Shared token/Origin is not
+[account identity](identity.en.html).
 
 <a id="game-flow"></a>
 ## 2. Game traffic — inputs and snapshots have separate clocks
 
-This drawing separates responsibilities in the current code. Transport/admission and game rules run in the same server process. After admission, the server binds its generated ID to the socket; client-submitted positions or scores do not overwrite server state.
+**2. Locate** socket ID binding, `Game.input` and state broadcast in the same
+server process. Explain why a submitted score cannot overwrite state.
 
 ```mermaid
 sequenceDiagram
@@ -62,12 +71,14 @@ sequenceDiagram
   T->>C: Scores and winners
 ```
 
-10Hz and 20Hz are targets, not network-arrival guarantees. Input sizes, rates and send buffers are also bounded. See the [game server article](game-server.en.html) for the protocol, replay and disconnect behavior.
+Expected: 10 Hz input and 20 Hz state are targets, not arrival guarantees.
+[Verify with Lab 01](game-server.en.html).
 
 <a id="azure-layout"></a>
 ## 3. Azure placement — operator access is not player ingress
 
-This summarizes reviewed resource relationships and placement records. Lines include management, image and secret supply relationships, not every packet route. Actual addresses, resource names and credentials are omitted.
+**3. Separate** operator access, image supply and player traffic. Lines represent
+reviewed relationships, not every packet route; identifiers/secrets are omitted.
 
 ```mermaid
 flowchart TD
@@ -100,21 +111,25 @@ flowchart TD
   class P planned
 ```
 
-Records include workloads/CSI, health/401 through the protected tunnel, two Godot windows, match start and the user's result-screen check. They do not establish Internet WSS, independent server-side final-score/winner/end-time measurements, automatic matching or match-aware retirement. Secret synchronization also does not replace running environment variables or existing connections. See the [Azure journey](azure.en.html) and [remaining operational work](operations.en.html).
+Expected: a tunnel is not public player WSS. Secret sync does not replace running
+environment variables. Historical records are not fresh cluster acceptance.
+[Offline infrastructure lab](azure.en.html).
 
 <a id="azure-network"></a>
 ## 4. Azure details — VPN and public management are different paths
 
-**The VPN is a private path to the vault, not direct access to nodes.** The AKS API is a public HTTPS endpoint restricted to the operator's approved public egress IP `/32`. It is not drawn inside the private VNet, and public ACR is not drawn as a Private Endpoint. The vault is managed PaaS; the PE NIC connecting to it is inside the VNet.
+**4. Follow** VPN → private DNS/Vault, then separately public AKS API HTTPS
+restricted to approved operator egress `/32`. VPN is not direct node access.
+The PE NIC is inside the VNet; managed Vault/control plane are not customer Pods.
+RG/subscription boxes are management boundaries, not firewalls.
 
-Boxes distinguish the PC, Azure service area, VNet and subnets. The outer Azure box does not represent one customer subscription or physical placement; managed AKS control plane and customer nodes are distinct. Subscriptions/resource groups are ownership/management boundaries, not packet filters. Actual IPs, CIDRs, resource names and account identifiers are withheld; labels describe roles. The node resource group and service resource group are not combined into an imaginary firewall.
+- **N/P →**: request initiator/destination; replies use the established connection.
+- **X/×**: configured deny, not an all-port test.
+- **C —**: configuration/identity/environment relation, not another TCP port.
+- **N03/N04**: logical flows inside N02's VPN, not Internet DNS/PE exposure.
 
-**"Remote WSS path not configured"** means developers can test the game through a tunnel, but ordinary players do not yet have an Internet connection path. WSS is encrypted WebSocket game communication; public access needs a connection address, TLS certificate, routing to the game server and access controls.
-
-- **N/P and an arrow**: request initiator → destination, numbered in the [port table](#ports). Responses return on the established connection; arrows do not grant reverse new connections. Only the two-headed WebSocket arrow describes input/state exchange.
-- **X and a × endpoint**: a path denied by configuration, not a claim that every port was tested.
-- **C and a line without arrows**: configuration, identity binding or environment injection, not a separate TCP port.
-- N03 and N04 are **logical flows inside N02's VPN tunnel**. Direct PC lines do not expose DNS or the PE to the Internet.
+The drawing's unconfigured remote WSS path remains a separate routing,
+certificate/name-validation and admission acceptance gate.
 
 ```mermaid
 ---
@@ -172,16 +187,18 @@ flowchart TB
   style NODENET fill:#f8fafc,stroke:#40536e,stroke-width:2px
 ```
 
-Node NSG priority **190**, `DenyP2sToNodes`, denies the VPN pool to nodes; priority **200** keeps Internet inbound denied. The PE subnet enables NSG policies, allows nodes/P2S TCP 443, then denies other inbound. In contrast, this template attaches no NSG to GatewaySubnet or the DNS inbound subnet. **Private DNS does not mean only one operator can query it.**
-
-Records show VPN sign-in, NRPT, default private DNS resolution, successful vault TLS/API access and public-path HTTP 403. Failed VPN-to-node 22/10250 connections are also recorded, but do not distinguish listening state from NSG enforcement across all ports. An unassigned VPN-user rejection test remains outstanding. Image pulls and CSI mounts have evidence; this is not a new packet trace of every line.
+Expected: node denies at priorities 190/200 are distinct from PE inbound policy.
+Gateway/DNS subnets have no NSG in this reviewed template. Private DNS is not
+per-user authorization. Past connection failures are not exhaustive enforcement
+tests; no new VPN/user/packet test was performed here.
 
 <a id="aks-detail"></a>
 ## 5. AKS internals — separate Pod boundaries from identity permissions
 
-Node-pool boxes describe placement; namespaces describe Kubernetes logical scope. Neither is a network firewall by itself. Overlay Pod/Service address spaces are separate from the node subnet, and **using Cilium does not establish namespace default-deny**. The reviewed application manifests contain no separate NetworkPolicy.
-
-CSI runs as DaemonSets on nodes in both pools, so it is grouped in a shared area. Key Vault does not run inside the GameServer Pod, and the game process does not log in to the vault using a password. R numbers beside products match the [access table](#access).
+**5. Trace** Vault → CSI → Kubernetes Secret → new process environment. CSI is
+shared node infrastructure, not Vault inside a game Pod. Node pools/namespaces
+are placement/logical scope, not packet firewalls. Cilium alone is not default-deny.
+R numbers refer to the [access exercise](#access).
 
 ```mermaid
 ---
@@ -237,70 +254,62 @@ flowchart TB
   style SHARED fill:#f8fafc,stroke:#40536e
 ```
 
-P01 describes the logical destination of `kubectl port-forward`. It does not newly trace AKS transport tunnels/Konnectivity, or instruct opening node 10250 to PCs. Controllers manage resources through the Kubernetes API; there is no controller-to-game-WS command line.
-
-The shared token flows through `Key Vault → CSI mount/sync → Kubernetes Secret → new game-process environment`. C03 requires subject `system:serviceaccount:multiplayer:agones-sdk`, audience `api://AzureADTokenExchange` and the matching issuer. A different namespace/SA using the same client ID has a recorded mount rejection. This does not establish every negative case, including secret-write rejection.
-
-The game and SDK share the Pod's SA. Arrows describe current code calls, not per-container security isolation of SA credentials. Agones' internal HTTP 8080 health port is not a player endpoint either.
-
-Later records also cover a no-active-match development token rotation and Fleet 0→2 recovery. Running environment variables and existing connections still do not update automatically; rotation during an active match and rollback were not verified. This page performs no rotation or new role grant.
+Expected: P01 is logical port-forward, not permission to open node 10250.
+Federation requires matching issuer, SA subject and audience; it is separate
+from Kubernetes RBAC. Game/SDK share a Pod SA, not per-container credential
+isolation. Internal SDK health is not a player endpoint. Do not rotate secrets,
+grant roles or assume running credentials reload during this exercise.
 
 <a id="ports"></a>
 ## 6. Ports, direction and connectivity
 
-Ports are **destination** ports. N identifies inter-resource/external flows; P identifies AKS internals. Code/deployment evidence and platform-standard requirements are distinguished. This is not a firewall allowlist to copy unchanged.
+**6. Match** diagram IDs to destination ports. This is an exercise reference,
+**not a copyable firewall allowlist**.
 
-| ID | Initiator → destination | Protocol / destination port | Connectivity, protection and evidence |
-| --- | --- | --- | --- |
-| N01 | Operator → Entra sign-in / ARM management API | HTTPS TCP 443 | Token issuance and resource management use distinct APIs/audiences. Azure RBAC is still required for resource operations |
-| N02 | Azure VPN Client → VPN gateway public IP | OpenVPN TLS TCP 443 | Entra dedicated audience and assigned user. Connection recorded; unassigned-user rejection untested |
-| N03 | PC → private DNS inbound, inside VPN | DNS UDP/TCP 53 | NRPT suffix selects resolution. TCP queries/default resolution recorded; UDP was not separately measured |
-| N04–N06 | PC over VPN or nodes/CSI → vault PE → vault | HTTPS TCP 443 | Original `<vault>.vault.azure.net` hostname/TLS retained. PE NSG and vault RBAC both apply; TLS/data-path evidence exists |
-| N07 | Operator → public AKS API | HTTPS TCP 443 | Approved public egress IP `/32`, Entra and Kubernetes RBAC. Port-forward uses this authenticated API path too |
-| N08 | Godot on the same PC → loopback forward | WS TCP 17654 → tunnel → Pod 7654 | Bound only to `127.0.0.1`; game shared token still checked. Not permission for remote plaintext WS or WSS validation |
-| N09 | Kubelet → ACR and redirected blob/data endpoints | HTTPS TCP 443 | Managed identity `AcrPull`. Basic ACR has a public authenticated endpoint; remote builds need separate registry/task permissions and build egress |
-| N10 | Monitoring agent → ingestion endpoints | HTTPS TCP 443 | DCR/DCRA and workspace configuration. No new per-endpoint measurement or complete agent-identity role audit |
-| P01 | API management path → kubelet → game Pod | Kubelet TLS TCP 10250 / Pod TCP 7654 | Standard Kubernetes logical path; AKS transport depends on configuration. Not direct PC-to-node access |
-| P02 | Game process → Agones SDK in the same Pod | HTTP TCP 9358 | Current code POSTs `/ready` and `/health`. gRPC 9357 is not this app's path; local SDK calls have no user authentication |
-| P03–P04 | SDK / Agones controllers → API | HTTPS TCP 443 | Respective ServiceAccount JWTs and Kubernetes RBAC. Service routing does not change authorization scope |
-| P05 | API → Agones extensions webhook | Service TCP 443 → Pod TCP 8081, TLS | Compared with the pinned chart defaults. API CA bundle validates server TLS; public allocator 8443 is not installed |
-| P06–P07 | CSI provider → Entra / vault PE | HTTPS TCP 443 | Projected SA token exchange → game-admission identity → read pinned secret version |
-| P08–P09 | Internal Service / kubelet → lobby | HTTP Service 80 → Pod 3000 / probe 3000 | Health only, no application authentication. Not evidence of public exposure or user login |
-| X01 | P2S pool → nodes | **DENY** all ports | NSG priority 190. Failed 22/10250 connections are recorded, not an all-port listening/enforcement test |
-| X02 | Internet → nodes / game hostPort | **DENY** all inbound; game TCP 7000–7099 → 7654 | An Agones Dynamic hostPort range is not an exposure rule. External WSS, auth gateway and host-port acceptance remain incomplete |
+| IDs | Path / destination | Check |
+| --- | --- | --- |
+| N01/N07 | Entra/ARM/AKS API, HTTPS TCP 443 | Separate audiences, `/32` and RBAC |
+| N02/N03 | VPN TLS TCP 443; tunnel DNS UDP/TCP 53 | NRPT selection is not user authorization |
+| N04–N06 | Vault PE HTTPS TCP 443 | Original hostname, NSG and data RBAC |
+| N08/P01 | Loopback 17654 → tunnel → game 7654; logical kubelet 10250 | Never open node management ports to players |
+| N09/N10 | ACR/monitoring HTTPS TCP 443 | Pull/ingestion roles differ from build/query rights |
+| P02–P04 | Local SDK HTTP 9358; API HTTPS 443 | SDK is not player authentication |
+| P05–P07 | Webhook 443→8081 TLS; CSI HTTPS 443 | CA validation and projected identity |
+| P08/P09 | Lobby Service 80→3000; probe 3000 | Historical default HTTP health, not login |
+| X01/X02 | P2S→nodes / Internet→nodes deny | TCP game hostPorts 7000–7099→7654 do not grant ingress |
 
-Node DNS/CoreDNS also needs UDP/TCP 53. Pods do not inherit the PC's NRPT configuration. Omitted egress includes AKS management, OS/image registries and time synchronization; UDP 1194/TCP 9000 requirements depend on the management-tunnel configuration. Compare the [official AKS egress inventory](https://learn.microsoft.com/en-us/azure/aks/outbound-rules-control-egress) with the actual cluster mode. The default outbound Load Balancer supplies SNAT, not FQDN-filtering firewall enforcement.
+Expected: Pod DNS is not PC NRPT; outbound SNAT is not a filtering firewall.
+Review the [official egress inventory](https://learn.microsoft.com/en-us/azure/aks/outbound-rules-control-egress)
+for an approved cluster mode; this abbreviated table omits platform egress.
 
 <a id="access"></a>
 ## 7. Resource access, permissions and authentication
 
-**Network reachability, authentication and authorization are separate gates.** VPN/DNS success does not grant vault reads; Azure management rights do not replace Kubernetes or game admission permissions. This table describes reviewed settings/roles and access conditions, not a new tenant/subscription-wide audit of inherited roles, PIM or deny assignments.
+**7. Classify** network reachability, authentication and authorization separately.
+This reviewed-role summary is not a fresh effective-role audit.
 
-| R | Resource / access method | Identity and authentication | Permission level, scope and limits |
-| --- | --- | --- | --- |
-| R01 | Operator PC and Entra dedicated VPN audience app / CLI and VPN Client | Interactive Entra OAuth 2.0; direct single-tenant app assignment | VPN app has `Assignment required`. Sign-in grants network eligibility, not Azure resource rights. MFA/CA follows tenant policy; phishing-resistant MFA is not claimed |
-| R02 | VPN Gateway and public IP / OpenVPN 443 | Entra user token with dedicated audience, issuer and tenant | App assignment for connection. Gateway changes need separate Azure ARM rights/approval; users are not granted Network Contributor merely to connect |
-| R03 | DNS Private Resolver and Private DNS zone / VPN queries and ARM configuration | No per-user OAuth on DNS queries | Private routed reachability, not user authorization. A zone VNet link is not an access grant. Changes need separate resource-level ARM rights |
-| R04 | VNet, subnets, NSGs and vault PE / private IP path | PE/NSGs do not authenticate application users | Nodes/P2S→PE 443 allowed; P2S→nodes and Internet→nodes denied. PE approval and vault data roles are separate. Network edits require separate management rights |
-| R05 | AKS API / `kubectl`, `kubelogin`, manual allocation and port-forward | Entra group authentication plus Kubernetes RBAC | Configured admin group has **cluster-admin-level broad privileges**. Local accounts off; Azure RBAC for Kubernetes off. API `/32` restriction also applies. Do not ship kubeconfig/allocation rights to players |
-| R06 | AKS nodes and kubelet / platform agents | Kubelet managed identity and node certificates; separate control-plane identity | Kubelet: registry-scoped `AcrPull`. Control plane: VNet-scoped `Network Contributor` and kubelet-identity-scoped `Managed Identity Operator` configuration. Not shared operator/game-Pod privileges |
-| R07 | ACR Basic / image pulls and approved remote build/push | Kubelet/operator Entra identities; admin and anonymous pull off | Kubelet `AcrPull` reads the registry, not push/task execution. Remote build/publication needs separately approved task/publishing rights; operator effective roles were not re-queried |
-| R08 | Key Vault / operator VPN or nodes→PE HTTPS | Entra access token plus vault data RBAC | Operator: vault-scoped `Key Vault Secrets Officer`, including secret management, not just reads. Game: **single-secret-scoped** `Key Vault Secrets User`. Public access Disabled. Higher-scope Owners/access administrators can regrant rights; not absolute isolation |
-| R09 | game-admission identity and CSI / OIDC federation and SecretProviderClass | Matching AKS issuer, SA subject and token-exchange audience → Entra token | Read the designated secret with pinned version. CSI add-on identity differs from game identity. No embedded password/client secret. Different-SA mount rejection recorded; not every negative/write case |
-| R10 | Agones controllers/extensions / cluster API and TLS webhook | Dedicated Kubernetes SA and chart RBAC; webhook server certificate | **Cluster-scoped management permissions** include Fleet/GameServer/Pod operations. Separate from player permissions. Allocator and ping services disabled |
-| R11 | `agones-sdk` SA and SDK sidecar / API 443 and local HTTP 9358 | SA JWT for API; no user authentication on local SDK HTTP | Chart ClusterRole bound through a `multiplayer` RoleBinding: GameServer `list/patch/watch`, Event `create/patch`. **Not restricted to one Pod's own resource.** Also an Azure federation subject, but separate authorization systems |
-| R12 | Kubernetes Secret / CSI sync and kubelet environment injection | Kubernetes identities/RBAC of synchronization components | Not game-SA Secret lookup rights. Secret sync is not automatic application credential reload; running env/connections do not change. Read access is sensitive data access |
-| R13 | Game Pod and Godot / operator loopback tunnel | Runtime shared token on Upgrade: Godot Authorization; browser token subprotocol plus Origin checks | Admitted-slot input and match start with 2+ players. Not account roles or short-lived/single-use tickets. Current AKS game configuration allows no browser Origins; do not weaken it |
-| R14 | Lobby Pod and ClusterIP / internal HTTP health | Health has no user authentication; SA token automount off | User login/matching/allocation not implemented. ClusterIP/namespace alone does not establish network isolation |
-| R15 | Standard Load Balancer and outbound IP / default AKS SNAT | No user login on the data path | Public egress, not configured game ingress listener, TLS termination or user authentication. AKS-managed resource changes need separate approval |
-| R16 | Log Analytics and DCR/DCRA / agent ingestion and approved queries | AKS monitoring identity for ingestion; Entra plus workspace/query RBAC for queries; local auth off | Tables/retention/rules differ from ingestion/query authorization. No complete effective-role audit per agent. Queries require separate approved read permissions; players get none |
+| IDs | Boundary | Expected distinction |
+| --- | --- | --- |
+| R01–R04 | VPN/Entra/DNS/network | App assignment permits VPN, not resource rights; DNS/NSG do not authenticate users |
+| R05 | AKS operator | Broad cluster-admin-level group rights, not player permissions |
+| R06/R07 | Kubelet/ACR | `AcrPull` is not push/build; control-plane identity is separate |
+| R08/R09 | Vault/CSI | Operator Secrets Officer vs game single-secret Secrets User; exact federation/version |
+| R10/R11 | Agones/SDK | Controller cluster scope; SDK RoleBinding is namespace scope, not one-Pod isolation |
+| R12 | Kubernetes Secret | Sensitive sync/injection, not automatic live credential reload |
+| R13/R14 | Game/lobby | Shared-token admission vs health only; no account login/automatic matching |
+| R15/R16 | Egress/logging | SNAT is not ingress; ingestion rights are not query rights |
 
-Azure Policy forcing vault public access off and game Pod admission are separate gates too. Pod admission is not a NetworkPolicy filtering namespace packets. External-player WSS/TLS, join tickets and a least-privilege automatic matcher are not implemented paths here. Documentation HTTPS is not the game's authentication/TLS gateway.
+Expected: Pod admission is not NetworkPolicy. Documentation HTTPS is not game TLS.
+Remote player routing/tickets/matching remain separate gates.
 
 <a id="icon-sources"></a>
 ## Icons and evidence
 
-Icons come from Microsoft's [official Azure Architecture Icons](https://learn.microsoft.com/en-us/azure/architecture/icons/) [V25 SVG distribution](https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip). **Microsoft owns these icons; they are not relicensed as a general open-source/MIT icon set.** Copy, distribution and display are limited to architectural diagrams, training and documentation under the official terms. Shapes/colors are unchanged, uncropped and unrotated, with aspect ratios preserved. Product icons do not represent the game's own branding.
+Microsoft's [Azure Architecture Icons](https://learn.microsoft.com/en-us/azure/architecture/icons/)
+([V25 distribution](https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip))
+remain Microsoft-owned, **not an MIT icon set**. Use only under official terms
+for diagrams/training/documentation; retain shape/color/aspect and product labels,
+not game branding.
 
 Short filenames in `assets/azure-icons` map to these originals under the distribution's `Icons/` directory. Product names are also shown beside icons.
 
@@ -317,15 +326,26 @@ Short filenames in `assets/azure-icons` map to these originals under the distrib
 | `load-balancer.svg` | `networking/10062-icon-service-Load-Balancers.svg` |
 | `logs.svg` | `monitor/00009-icon-service-Log-Analytics-Workspaces.svg` |
 
-Checked **2026-12-13** against Azure/VPN Bicep, pinned Agones values, Fleet/CSI/lobby manifests, server SDK-call code and reviewed VPN/workload/match/rotation records. Private raw logs are not published. No new Azure query, deployment, role or NSG change was performed while preparing this page.
+The retained diagrams/attribution were reviewed **2026-12-13**. This **2026-12-15**
+lab adaptation performs no cloud query/change or new role audit. Private logs are
+not publication inputs.
 
 Official references: [P2S protocols/auth](https://learn.microsoft.com/en-us/azure/vpn-gateway/point-to-site-about), [DNS Private Resolver](https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview), [Key Vault Private Link](https://learn.microsoft.com/en-us/azure/key-vault/general/private-link-service), [CSI identity/access](https://learn.microsoft.com/en-us/azure/aks/csi-secrets-store-identity-access), [AKS egress](https://learn.microsoft.com/en-us/azure/aks/outbound-rules-control-egress), [Agones 1.62 SDK RBAC](https://github.com/googleforgames/agones/blob/v1.62.0/install/helm/agones/templates/serviceaccounts/sdk.yaml), [Agones chart port defaults](https://github.com/googleforgames/agones/blob/v1.62.0/install/helm/agones/values.yaml).
 
 <a id="updating"></a>
 ## Updating the drawings
 
-Edit Mermaid blocks in both language versions of this Markdown in the publication source. Keep node IDs stable and put components/connections on separate lines so Git differences stay readable. Record the reason and supporting code/records in the commit and [documentation WBS](wbs.en.html).
+For source-backed verification, run in the **authorized source root**:
 
-No manual image export is needed. The public repository build uses a pinned Mermaid CLI to generate SVGs and attach zoom controls. Original Markdown is retained; generated files exist only in the site build. Syntax or rendering errors stop publication. This process does not change Azure.
+```powershell
+Select-String -Path .\apps\game-server\src\index.ts -Pattern 'game.input|game.snapshot|notifyAgones'
+kubectl kustomize .\deploy\agones-aks
+```
 
-References checked **2026-12-13**: [Mermaid CLI](https://github.com/mermaid-js/mermaid-cli), [GitHub Mermaid support](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams), [Agones overview](https://agones.dev/site/docs/overview/).
+Expect code locations and placeholder-bearing YAML, not a cluster query.
+When editing diagrams, preserve node IDs, `diagrams: true`, both language versions
+and code/config evidence. The build renders Mermaid; never hand-edit generated SVG.
+
+**Result:** one annotated player/operator/secret path and a current/design
+boundary list. **Cleanup:** none; no resources were created.
+[Next: Lab 05](delivery.en.html) · [Publication checks](publishing.en.html).

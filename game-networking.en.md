@@ -9,16 +9,22 @@ diagrams: true
 
 [한국어](game-networking.html) · [Architecture diagrams](architecture-diagrams.en.html) · [Server implementation](game-server.en.html)
 
-Putting TCP, WSS, RPC and prediction in one list makes game networking confusing. They are not alternatives at the same layer. Separate **how data is transported**, **how messages are exchanged**, and **how delayed state is displayed**.
+**Lab 02 companion — goal:** inspect messages, then distinguish implemented
+snapshots from future synchronization algorithms. **Prerequisites:** the
+[two-tab lab](browser-client.en.html), or public diagrams for reading only.
 
 [Connection paths](#routes) · [Protocol layers](#protocols) · [Current messages](#messages) · [Synchronization algorithms](#algorithms) · [Engines and MMORPGs](#engines) · [Official Unreal synchronization docs](#unreal-sync) · [Verification](#validation) · [Official sources](#references)
 
-Diagrams support **Fit width**, zoom controls and **Open large**. **In the connection-path diagram, solid lines describe reviewed current code/connection records; dotted lines and "future" labels describe unimplemented designs.** The protocol diagram shows layer relationships; the final algorithm diagram is entirely a future concept. Algorithm examples are not new features added to this game.
+Use **Fit width**, 100%–400% zoom and **Open large**. Drag to pan enlarged
+drawings; touch/keyboard scrolling remains available. Fit may go below 100%.
+Solid connection lines describe reviewed code/records; dotted/future paths are
+design. The final algorithm diagram is entirely **unimplemented**.
 
 <a id="routes"></a>
 ## 1. Connection paths at a glance
 
-The current game server is a Node.js WebSocket server. Godot uses `WebSocketPeer`, the browser uses its native `WebSocket` API, and both send JSON messages. Godot high-level multiplayer RPC is not directly compatible with this Node.js server.
+**1. Trace** Godot `WebSocketPeer` and browser `WebSocket` to the same Node JSON
+server. Neither uses Godot high-level RPC.
 
 ```mermaid
 ---
@@ -50,20 +56,21 @@ flowchart TB
   class P,H,W planned
 ```
 
-The two local paths are alternatives: connect directly to the local server, or use an operator-authenticated tunnel to the AKS Pod. Lines after the API describe logical port-forwarding, not every platform management port. The browser test UI also requires an allowed Origin and credentials appropriate to its environment.
-
-**The Internet-facing WSS path for ordinary players is not configured.** TLS could be handled directly by the server or terminated at a gateway; no such endpoint has yet been selected, implemented and verified. A game hostPort range does not grant Internet access. See the [Azure network diagram](architecture-diagrams.en.html#azure-network) for detailed boundaries. GitHub Pages HTTPS belongs to the documentation website, not the game connection.
+Expected: local connection and approved operator tunnel are distinct paths.
+The historical diagram's future WSS label refers to **remote player ingress**:
+optional direct Node TLS exists locally, but does not establish a deployed remote
+endpoint. HostPorts/Pages HTTPS do not supply Internet WSS.
 
 <a id="protocols"></a>
 ## 2. TCP and WSS are not the same layer
 
-| Layer / method | Responsibility | What matters for games |
+| Layer / method | Responsibility | Exercise |
 | --- | --- | --- |
-| TCP | Ordered byte stream and loss retransmission | Message boundaries need a separate rule; recovery after disconnection belongs to the application |
-| UDP | Datagram delivery | No built-in delivery, ordering or duplicate-removal guarantee; higher layers must design required reliability, congestion control and protection |
-| WS | Persistent messages over TCP | Provides message boundaries; supports binary as well as text, but this game accepts only JSON text |
-| WSS | WebSocket protected by TLS | Adds encryption to the TCP-based WebSocket described here; retransmission delays remain |
-| HTTPS API | Encrypted HTTP requests/responses | Can serve login, matchmaking or shop operations; a different role from the persistent game connection |
+| TCP | Ordered bytes/retransmission | Explain why retransmission can delay state |
+| UDP | Datagrams | Not the transport used here |
+| WS | Messages over TCP | This game accepts JSON text only |
+| WSS | WS protected by TLS | Separate trust from admission |
+| HTTPS API | Encrypted request/response | Lobby health is not game traffic/login |
 
 ```mermaid
 flowchart TB
@@ -83,14 +90,17 @@ flowchart TB
   class TLS,ALT planned
 ```
 
-TCP can also be protected by TLS; encryption does not require WebSocket. WSS is not a faster transport layer than TCP. If TCP data is lost, later data may wait for retransmission before reaching the application. Perceived game latency also depends on input cadence, server processing, buffers and rendering.
-
-**Encryption and admission are separate.** Today's shared token is a private-test credential, not an account or expiring single-use ticket. Godot uses an Authorization header. Browsers cannot set arbitrary Authorization headers, so the test UI uses a credential-bearing subprotocol. Actual credentials do not belong in URLs, documentation, source or logs. See [admission protection](security.en.html) and [identity design](identity.en.html).
+**2. Explain** why WSS does not remove TCP delays. Then identify admission:
+native Authorization versus browser token subprotocol. A shared private-test
+token is not login or an expiring ticket. Never copy credentials/headers into logs.
+[Admission exercise](security.en.html).
 
 <a id="messages"></a>
 ## 3. What the current game actually exchanges
 
-The server generates a participant ID and binds it to the socket. Clients submit start requests and movement directions, not positions, scores or winners.
+**3. Inspect** DevTools WebSocket **message frames only**, not credential-bearing
+handshake headers. These JSON examples belong on an admitted socket, not in
+PowerShell. IDs, positions, scores and winners remain server-owned.
 
 ```json
 {"type":"start"}
@@ -138,28 +148,23 @@ sequenceDiagram
   N-->>C: state(phase=results,winners)
 ```
 
-The loops separate configured send cadences; they do not mean the server waits for all inputs before sending any state.
-
-- **Configured input 10Hz, state broadcast 20Hz:** 100ms and 50ms intervals, not guaranteed frame rates or Internet latency.
-- **Server authority:** the server normalizes direction and computes speed, arena bounds, coin collection, scores and the 60-second finish. Godot draws positions from validated snapshots.
-- **Time handling:** uses `performance.now()`. Game calculation also runs during input handling/state reads, so this is not a strict fixed 20Hz physics simulation. Each movement calculation applies at most 100ms of elapsed time.
-- **Stale input:** directions not refreshed for over 300ms stop contributing to movement. This is not unlimited stall catch-up or automatic reconnection.
-- **Match completion:** the server judges the finish boundary before sending results; clients are not guaranteed to receive that state at exactly 60 seconds.
-
-Input messages are limited to 1KiB and 30 messages per connection per fixed one-second counting window. Slow connections close when queued outgoing data plus the next message exceeds 64KiB; ping/pong removes unresponsive sockets. WebSocket compression is disabled. Godot validates inbound shape, size and numbers; the browser is not described as having identical inbound limits.
-
-The current server **broadcasts full room state to every participant**. Input sequence numbers, processed-input ACKs, snapshot ticks, prediction, interpolation, delta updates and interest filtering are absent. Simplicity was chosen; MMORPG-scale efficiency has not been demonstrated.
+Expected: input targets 10 Hz; full-state broadcast targets 20 Hz. These are not
+arrival guarantees or a strict fixed-step physics clock. Server monotonic time
+ends the match at 60 seconds; movement catch-up is capped at 100 ms and input
+expires after 300 ms. Limits: 1 KiB inbound, 30 messages/second/connection,
+64 KiB outbound queue including next message. Godot/browser receive validation
+is not identical. No sequence ACKs, prediction, interpolation, AOI or deltas exist.
 
 <a id="algorithms"></a>
 ## 4. Algorithms for latency and synchronization
 
-**These are methods to consider during expansion, separate from the implemented server authority and snapshot broadcasts.** Enabling WSS does not add them automatically.
+**4. DESIGN exercise:** choose one method and write its required protocol fields
+and failure case. Do not send proposed fields to the current strict parser.
 
 ### Your character: prediction and reconciliation
 
-Client prediction moves your character locally immediately after input, reducing the wait for a server response. It does not make the client authoritative.
-
-Server reconciliation returns to authoritative server state, then reapplies your inputs that the server has not yet processed. It needs input sequence numbers, retained history, processed-input ACKs and compatible simulation rules. Visual correction smoothing and resimulation CPU cost also need evaluation.
+Specify input sequence/history and processed-input ACKs before replaying local
+inputs after a server correction. The client never becomes authoritative.
 
 ```mermaid
 sequenceDiagram
@@ -178,80 +183,63 @@ sequenceDiagram
   R->>R: Buffer snapshots + interpolate display
 ```
 
-Today's server rejects extra input fields and does not include processed-input ACKs in state. Do not append these sequence fields to current messages. Actual adoption would require coordinated server, Godot, browser and test changes.
+Expected design output: coordinated server/Godot/browser/test changes, not a
+claim that the pictured algorithm runs today.
 
 ### Other characters: interpolation and extrapolation
 
-Interpolation smoothly displays a point between two slightly older snapshots. For positions `p0`, `p1`, an example is `p = (1-a) × p0 + a × p1`, `0 ≤ a ≤ 1`, with `a` derived from rendering time and the two snapshot times. Buffering hides jitter but intentionally adds display latency.
-
-Extrapolation briefly estimates ahead from the last position/velocity when the next state is late. Dead reckoning may use a richer motion model. Turns and collisions can invalidate the estimate, so it needs a maximum prediction horizon and correction policy, not endless movement. This differs from resimulating your own gameplay inputs.
+Interpolate between older states: `p = (1-a)*p0 + a*p1`, `0 ≤ a ≤ 1`.
+Choose a buffer and measure added delay. Bound extrapolation when updates stop.
 
 ### Judgement: lag compensation
 
-Lag compensation queries retained server position/collision history to judge a hit against the view a player saw. It does not remove network latency. A maximum rewind window, validation of client timing, missing-history handling and fairness policy are required. The current coin game judges at input receipt/server calculation time and does not rewind collision history.
+Design a bounded server-history rewind and timing validation. Current coin
+collection does not rewind collision history.
 
 ### Scale: interest management and delta updates
 
-Area of interest (AOI/interest management) selects nearby entities, regions or party information needed by a player. The server retains global authority while reducing per-connection replication. Radius checks can grow into spatial grids, trees or zone partitioning, but information permissions and enter/leave/spawn/despawn handling must not be omitted.
-
-Delta updates send changed fields relative to a baseline both ends know. They can reduce traffic but need baseline identification/agreement, deletion representation and full resynchronization after baseline loss or reconnection. Binary encoding, compression and delta transmission are distinct optimizations. This game currently sends full JSON state.
+Specify AOI visibility/enter/leave rules and delta baseline recovery. Current
+implementation sends full JSON state to everyone; binary/compression is separate.
 
 ### A possible evaluation order
 
-First measure RTT, jitter, traffic, slow connections and server processing, and check whether movement actually feels poor. Evaluate remote-character interpolation separately from local prediction/reconciliation. Consider AOI/deltas as rooms or worlds grow, and design lag compensation when combat needs historical hit judgement. This is an evaluation order, not a committed schedule or completed feature list.
+Measure RTT/jitter/traffic first, then compare one change at a time. No
+MMORPG-scale performance or algorithm adoption is established by this exercise.
 
 <a id="engines"></a>
 ## 5. Unreal, Unity and large MMORPGs
 
-- **Unreal:** default game replication uses a UDP-based driver and Replication/RPC. Reliable RPC adds required retransmission at the engine layer; "Reliable" does not mean TCP. Custom drivers or separate servers can change the transport.
-- **Unity:** official Unity Transport supports UDP/WebSocket and optional reliability/ordering pipelines. Browser Unity Transport uses client WebSocket connections. Not every Unity game uses the same library or protocol.
-- **Godot:** offers ENet, WebRTC and WebSocket options. This project uses `WebSocketPeer` and JSON to match the existing Node.js server. High-level RPC adoption would require separate compatibility work.
-- **Large MMORPGs:** engine names and genres do not identify a transport. Guild Wars 2 support documents TCP 80/443/6112, but that table does not establish its internal message format, every service's communication or WSS use.
-
-"Large games always use UDP", "MMORPGs use WSS" and "TCP cannot be used for games" are not sound selection rules. Consider platform constraints, responsiveness, delivery guarantees and server scale together. Other engines' algorithm documentation is a comparison of principles, not packages installed in this project.
+**5. Compare principles, not engine labels.** Unreal/Unity networking is not
+installed here. A genre or port table does not identify a game's protocol.
+Write down platform, delivery and latency requirements before choosing transport.
 
 <a id="unreal-sync"></a>
 ### Unreal synchronization flow and official documentation
 
-**Gameplay replication using Unreal's default IP network driver is UDP-based.** Marking an important RPC Reliable does not switch it to a TCP connection: the engine handles acknowledgements (ACKs) and retransmission. This does not mean an entire Unreal game avoids TCP. Login, downloads and separate services can use HTTPS/TCP; games with custom drivers or servers need individual verification.
-
-In the default client/server model, players do not directly exchange all state with each other. The server maintains authoritative state and replicates relevant Actor state to each client. Character movement can combine local prediction for responsiveness with server validation/corrections.
-
-Read these Epic documents in order:
-
-1. [Detailed Actor replication flow](https://dev.epicgames.com/documentation/unreal-engine/detailed-actor-replication-flow-in-unreal-engine): how the server NetDriver selects relevant Actors per connection and handles priorities and changed properties.
-2. [Remote Procedure Calls](https://dev.epicgames.com/documentation/unreal-engine/remote-procedure-calls-in-unreal-engine): Server/Client/NetMulticast calls and Reliable/Unreliable delivery, including retransmission until acknowledgement.
-3. [Networked movement in the Character Movement Component](https://dev.epicgames.com/documentation/unreal-engine/understanding-networked-movement-in-the-character-movement-component-for-unreal-engine): local prediction/SavedMoves, server validation/movement corrections and network smoothing for other characters.
-
-These are comparison references for understanding Unreal synchronization, not Unreal replication or movement prediction added to the current Node.js/Godot game.
+Optional comparison: [Epic RPC documentation](https://dev.epicgames.com/documentation/unreal-engine/remote-procedure-calls-in-unreal-engine).
+Explain why reliable engine RPC need not mean TCP; do not infer compatibility
+with this project's Node JSON protocol.
 
 <a id="validation"></a>
 ## 6. What to verify during implementation
 
-1. **Connection and access:** independently check valid TLS certificates/hostnames, rejection of invalid credentials/Origins and blocking of disallowed remote plaintext WS.
-2. **Messages and authority:** validate shape, size, rate and finite numbers; test position/score manipulation, diagonal speed, stale input and the match-end boundary.
-3. **Synchronization:** reproduce delay, jitter, packet loss, duplication, reordering and reconnection as applicable to the transport. TCP orders bytes, but loss-induced delays and disconnections still need tests.
-4. **New algorithms:** check prediction error/resimulation cost, interpolation buffer starvation, rewind limits, AOI information exposure, lost delta baselines and full recovery.
-5. **Load:** measure real concurrency and server/client costs. A configured 20Hz or unit tests do not demonstrate large-MMORPG performance.
+**6. Run** in the authorized source root after Lab 00's build:
 
-This article compares code, existing connection records and official sources. Publishing it does not mean new game load tests, remote WSS tests, Godot runs or Azure changes were performed. See [local verification scope](local-development.en.html) and [remaining operations work](operations.en.html).
+```powershell
+node --test --test-name-pattern="server bounds movement|WebSocket start/input" tests\smoke.test.mjs
+```
+
+Expect selected cases to pass. Record observed message types and server authority;
+do not equate this with engine/load/remote WSS/AKS verification.
+Cleanup: close your tabs and stop your own servers.
+[Next: Lab 03](godot-client.en.html).
 
 <a id="references"></a>
 ## Official sources and verification scope
 
-Checked **2026-12-14**. Current behavior was documented by reading server networking/game/admission code and Godot/browser send/receive code. Azure connections use existing records, not a fresh live-status query. The engine references below describe their own implementations, not proof of equivalent features in this game.
+Source review and pinned Godot reference check: **2026-12-15**. Diagrams retain
+reviewed historical topology, not a fresh live-state query. Engine comparisons
+are optional reference exercises, not implementations or newly executed tests.
 
 - [WebSocket specification · handshake/message framing over TCP](https://www.rfc-editor.org/rfc/rfc6455.html)
-- [Godot WebSocket · TCP, WS/WSS, native/web support](https://docs.godotengine.org/en/stable/tutorials/networking/websocket.html)
-- [Godot high-level multiplayer · transport/platform differences](https://docs.godotengine.org/en/stable/tutorials/networking/high_level_multiplayer.html)
-- [Unity Transport · UDP/WebSocket and optional reliability](https://docs.unity3d.com/Packages/com.unity.transport@7.0/manual/index.html)
-- [Unity prediction, authoritative correction and resimulation](https://docs.unity3d.com/Packages/com.unity.netcode@7.1/manual/intro-to-prediction.html)
-- [Unity interpolation, buffering and extrapolation](https://docs.unity3d.com/Packages/com.unity.netcode@1.4/manual/interpolation.html)
-- [Unity physics history and lag compensation](https://docs.unity3d.com/Packages/com.unity.netcode@1.0/manual/physics.html)
-- [Unity relevancy and replication optimization](https://docs.unity3d.com/Packages/com.unity.netcode@1.0/manual/optimizations.html)
-- [Unity snapshots, delta compression and RPC roles](https://docs.unity3d.com/Packages/com.unity.netcode@1.0/manual/ghost-snapshots.html)
-- [Epic networking · Replication and reliable/unreliable RPC](https://dev.epicgames.com/documentation/unreal-engine/networking-overview-for-unreal-engine)
-- [Epic detailed Actor replication flow](https://dev.epicgames.com/documentation/unreal-engine/detailed-actor-replication-flow-in-unreal-engine)
-- [Epic RPC and delivery reliability](https://dev.epicgames.com/documentation/unreal-engine/remote-procedure-calls-in-unreal-engine)
-- [Epic Character Movement prediction, server corrections and smoothing](https://dev.epicgames.com/documentation/unreal-engine/understanding-networked-movement-in-the-character-movement-component-for-unreal-engine)
-- [Guild Wars 2 official TCP port requirements](https://help.guildwars2.com/hc/en-us/articles/115015788327-Configuring-your-Router-and-Firewall-Ports)
+- [Godot 4.7 WebSocketPeer](https://docs.godotengine.org/en/4.7/classes/class_websocketpeer.html)

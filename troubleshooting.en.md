@@ -1,61 +1,62 @@
 ---
 layout: default
-title: "Troubleshooting VPN, DNS and NRPT separately"
+title: "Reference lab — isolate a connection failure"
 lang: en
 ---
 
-# Troubleshooting VPN, DNS and NRPT separately
+[한국어](troubleshooting.html) · [Curriculum](development.en.html)
 
-[한국어](troubleshooting.html) · [Handbook](development.en.html)
+# Reference lab — isolate a connection failure
 
-The VPN connected, but Key Vault remained unreachable. Name resolution was the first thing to examine: ordinary DNS and an explicitly selected private resolver were returning different answers.
+**Goal:** test one layer at a time without bypassing security.
+**Prerequisites:** a local Lab 00 server. Remote diagnostics require separately
+approved operator access and target metadata; no public resource names are supplied.
 
-## Connected VPN, unreachable service
+## 1. Local process → port → HTTP
 
-“Connected” describes a VPN session, not successful DNS, routing, TLS, network policy or authorization. A private-only service name still resolving publicly may bypass the intended private path.
-
-The work records follow that comparison, changes to profile DNS settings, reimport and another resolution check after connecting. Authentication stayed enabled and public service access stayed closed.
-
-## What NRPT does
-
-Windows' Name Resolution Policy Table controls name-resolution policy, including directing selected domains to particular DNS servers. For example, `.vault.azure.net` queries can use a private resolver reachable over VPN.
-
-NRPT selects **where DNS queries go**. VPN supplies a **route**, while the resolver and linked private zone must supply the **right answer**. None replaces the others.
-
-## Who registered it?
-
-AI helped prepare VPN profile DNS settings and checks; the user imported the profile and connected through the GUI. **Azure VPN Client** applied the settings. This is not a claim that AI directly ran manual NRPT registration commands.
-
-With Entra authentication, Azure VPN Client applies DNS through NRPT, so adapter DNS in `ipconfig /all` is insufficient evidence. The installed version did not support the attempted CLI import, so the official GUI flow mattered.
-
-## If it happens again
-
-Start by comparing ordinary and resolver-specific queries. Replace the placeholders with approved environment values, and keep private addresses, policies and account details out of public logs.
+In **local PowerShell**:
 
 ```powershell
-Get-DnsClientNrptPolicy
-$serviceName = '<vault-name>.vault.azure.net'
-Resolve-DnsName $serviceName
-Resolve-DnsName $serviceName -Server '<private-resolver-ip>'
-Test-NetConnection $serviceName -Port 443
+Get-NetTCPConnection -LocalPort 7654 -State Listen
+Test-NetConnection 127.0.0.1 -Port 7654
+Invoke-RestMethod 'http://127.0.0.1:7654/healthz'
 ```
 
-| Observation | Next check | Avoid assuming |
-| --- | --- | --- |
-| Only explicit resolver answers privately | Profile, NRPT, suffix, cache | Password failure |
-| Private answer, TCP fails | Route, NSG, service boundary | DNS alone is sufficient |
-| TCP works, TLS fails | Name, CA, inspection proxy, clock | Disable certificate validation |
-| TLS then 401/403 | Identity, data permissions, network rejection reason | All 403s share a cause |
-| API succeeds | Intended scope and application behavior | Entire deployment succeeded |
+Expect a listener, TCP success and `ok`. No listener: check your foreground
+server. Port occupied: identify its PID/path before stopping anything.
+HTTP 503: inspect readiness/capacity/match state, not just routing.
 
-Use an approved credential-safe method for TLS/API checks. TCP success or HTTP 401 does not prove an authorized operation succeeded.
+## 2. DNS → route → TLS → authorization
 
-Keeping hypotheses separate from responses helps avoid repeating commands or unnecessarily expanding access. An activity-log event alone also need not identify the organizational policy or actor behind it.
+Only for an **approved remote diagnostic target**:
 
-After operator access works, Pod identity, DNS and CSI still need their own checks. NRPT does not supply user identity, service permissions or game WSS.
+```powershell
+$hostName = Read-Host 'Approved endpoint DNS name only'
+$port = [int](Read-Host 'Approved TCP port')
+Get-DnsClientNrptPolicy -Effective
+Resolve-DnsName $hostName
+Test-NetConnection $hostName -Port $port
+```
 
-This account uses work records and references from **2026-12-13**, without real addresses, app IDs, profiles or raw logs. The example commands were not rerun while editing it.
+Inspect locally; do not publish raw NRPT, DNS or account output.
+VPN connected does not prove DNS selection. Correct DNS does not prove a route;
+TCP success does not prove certificate trust or API authorization.
+NRPT may affect OS DNS clients differently from explicit DNS-server tools.
+Do not delete global NRPT rules or reopen private services to solve a lab failure.
 
-References: [Azure VPN Client DNS/NRPT](https://learn.microsoft.com/en-us/azure/vpn-gateway/azure-vpn-client-optional-configurations), [Private Resolver](https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview).
+## 3. Classify the symptom
 
-[Azure](azure.en.html) · [Secrets/permissions](security.en.html) · [AI interactions](ai-collaboration.en.html)
+| Symptom | Next check |
+| --- | --- |
+| Browser WebSocket fails | Exact Origin, actual Vite port, WS/WSS, token mode |
+| Native 401 | Runtime token inherited by both processes |
+| 403 | Origin value, not account login |
+| 503 | Readiness, room full/running, draining |
+| Certificate failure | Hostname, CA trust, validity; never disable validation |
+| `npm ci` EPERM | This checkout's Vite/esbuild lock; stop only its process |
+
+## Result / cleanup
+
+Record layer, expected/actual and next hypothesis; redact secrets/identifiers.
+Stop your local server, retain organization-managed VPN/DNS configuration.
+[Operations](operations.en.html) · [Security](security.en.html).

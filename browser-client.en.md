@@ -1,44 +1,52 @@
 ---
 layout: default
-title: "Browser test client"
+title: "Lab 02 — two browser players"
 lang: en
 ---
 
-# Browser test client
+[한국어](browser-client.html) · [Curriculum](development.en.html)
 
-[한국어](browser-client.html) · [Handbook](development.en.html)
+# Lab 02 — two browser players
 
-The browser UI stayed after Godot was added. Two tabs make it easy to compare a shared room and inspect server messages without involving the engine. It is a Vite/TypeScript test client.
+**Goal:** play the same authoritative match in two tabs.
+**Prerequisites:** authorized `lab-v1` source, [Lab 00](local-development.en.html)
+game server on loopback `7654`, browser/Vite on the allowed origin.
+Keep this test client when using Godot; it is a separate diagnostic tool.
 
-## Why retain it alongside Godot?
+## Steps
 
-Canvas draws the arena, while DOM elements show connection state, clock, scores and winners. It handles the same `welcome`, `room`, `state` and `error` flow as Godot, with scoring still on the server. An issue in only one client points toward presentation or engine code; one shared by both is a reason to inspect the protocol too.
+1. In a second **source-root terminal**, start Vite if not already running:
 
-## Browser versus native
+```powershell
+npm run dev:client -- --host 127.0.0.1
+```
 
-| Item | Browser | Native Godot |
-| --- | --- | --- |
-| API | WebSocket | WebSocketPeer |
-| Current credentials | `aks-game-v1` plus a `join.`-prefixed credential subprotocol | Authorization header |
-| Origin | Browser supplies it; server checks exact allowlist | Origin is not authentication |
-| Delivery | HTTPS static UI + game WSS | Exported executable + game WSS |
+2. Open `http://127.0.0.1:5173` twice. Use `ws://127.0.0.1:7654/`,
+   leave the token blank **only for Lab 00's token-free loopback browser mode**,
+   and press **Connect** in both tabs.
+3. Confirm two participants; choose **Start 60-second match**. Focus the arena;
+   move with WASD/arrows. Switching focus should stop old input.
+4. Open DevTools → Network → game WebSocket → Messages. Inspect only message
+   frames; do not capture/export credential-bearing handshake headers.
+5. Compare `state` positions, coins, scores and final winners in both tabs.
+   Choose **Play again**; check reset scores/time.
 
-The difference appears in handshake headers: the browser constructor cannot set arbitrary Authorization headers, which led to subprotocols in the test protocol. Credentials stay out of URL queries, and proxies/diagnostics must not capture sensitive headers. Longer term, this needs [sessions and join tickets](identity.en.html).
+## Expected result
 
-## UI state and input
+The client sends `start` and directional `input`, never authoritative positions
+or scores. Snapshot rendering is not implemented prediction/reconciliation.
+An exact Origin mismatch is rejected; do not replace the allowlist with `*`.
+An HTTPS-hosted client needs verified `wss://`; Pages HTTPS does not supply game TLS.
 
-Start availability changes before connection, below two players and during play. Errors are visible; result presentation uses server winners. Key/focus handling avoids unintended movement while using text fields.
+Read implementation without changing it:
 
-TypeScript types do not validate received JSON. Current guards check message shapes, objects, arrays and finite numbers, but are not a comprehensive audit of malicious server data or DOM security.
+```powershell
+Get-Content .\apps\client\src\main.ts
+```
 
-## Local versus remote
+## Cleanup / next
 
-Default loopback development admits configured local Origins. Remote UI requires HTTPS, game WSS and an exact server allowlist entry for the real UI Origin. Publishing these docs on Pages does not deploy the game UI or server.
-
-Vite's development server is a development tool. Remote delivery separately requires built assets, HTTPS, caching, environment-specific endpoints, error handling and policy review such as CSP.
-
-Compare membership, coins, scores and winners in two tabs, then wrong Origin/token rejection, disconnect and reconnect. Godot and remote WSS still need their own checks. This UI is not a Godot web export.
-
-Official reference checked **2026-12-13**: [MDN WebSocket API and buffering limitations](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket).
-
-[Local execution](local-development.en.html) · [Admission protection](security.en.html) · [Godot](godot-client.en.html)
+Close your tabs, Ctrl+C Vite and the game server. Token-enabled browser tests need
+runtime credentials supplied securely through the password UI; never put tokens
+in a URL, source, logs or exported traces.
+[Protocol exercise](game-networking.en.html) · [Next: Lab 03](godot-client.en.html).

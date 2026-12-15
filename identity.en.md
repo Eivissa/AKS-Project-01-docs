@@ -1,50 +1,52 @@
 ---
 layout: default
-title: "User identity, sessions and join tickets"
+title: "DESIGN exercise — identity and join tickets"
 lang: en
 ---
 
-# User identity, sessions and join tickets
+[한국어](identity.html) · [Curriculum](development.en.html)
 
-[한국어](identity.html) · [Handbook](development.en.html)
+# DESIGN exercise — identity and join tickets
 
-The current tests use a shared token in a restricted environment. The choice was to establish the AKS game path before adding user login. Accounts, sessions and single-use join tickets are still unimplemented.
+**Goal:** specify the missing authentication boundary.
+**Prerequisites:** [security](security.en.html), [lobby](lobby-api.en.html).
+**Not implemented:** account login, sessions and expiring/single-use join tickets.
+No provider console or cloud resources are needed for this exercise.
 
-## Four different questions
+## Steps
 
-| Concept | Question | Verification |
-| --- | --- | --- |
-| Authentication | Which account? | Provider response or password validation |
-| Authorization | What may this user do? | Blocks, roles, admission policy |
-| Service session | How is login maintained? | Expiry, revocation, secure storage |
-| Join ticket | May this user enter this match/server now? | Target, expiry, single consumption |
+1. List what exists: random private-test shared admission token, exact browser
+   Origin and server-generated socket ID. None establishes a user account.
+2. Draft a ticket contract in your own design notes. This JSON is **illustrative
+   schema data, not a valid token or implemented API request**:
 
-The same vocabulary appears in several places: Google user login, Entra operator login and Actions Azure OIDC. They are separate trust relationships; configuring one does not create the others.
+```json
+{
+  "subject": "<authenticated-player-id>",
+  "matchId": "<server-issued-match-id>",
+  "audience": "<allocated-server-id>",
+  "expiresAt": "<short-lived-expiry>",
+  "nonce": "<single-use-id>"
+}
+```
 
-## What the shared token actually provides
+3. Assign owners: identity provider proves login; lobby validates session and
+   allocation; server verifies ticket signature, audience, expiry and nonce.
+   Never give clients Kubernetes allocation credentials.
+4. Define negative acceptance cases:
 
-Today's private-test shared credential has format/value validation, but no per-user account, automatic expiry, server audience or replay prevention. A holder can occupy multiple slots. It is not production user authentication.
+| Case | Required future behavior |
+| --- | --- |
+| Expired/wrong-audience ticket | Reject before joining |
+| Same ticket used twice | Reject replay atomically |
+| Session expires | Explicit renewal/re-authentication policy |
+| Signing key rotates | Bounded overlap; no hardcoded client secret |
+| Browser Origin allowed but no identity | Still not authenticated |
 
-Origin restricts browser request origins, not user identity. VPN routing/operator access does not issue game sessions either.
+## Expected result / cleanup
 
-## If external login is added
-
-1. Choose platforms/provider and verify real application, redirect and consent requirements.
-2. Use a supported browser/native flow; do not transplant a web example unchanged into native Godot.
-3. Validate signature, issuer, audience and expiry on the backend, rather than trusting a submitted email.
-4. Map the provider's stable identifier to internal accounts and define linking, deletion and recovery.
-5. Issue service sessions and test storage, expiry, revocation and request limits.
-
-Google is an evaluated option, not a completed integration. Account authentication is not real-name/age verification or comprehensive anti-cheat.
-
-## Tickets are another implementation
-
-A future ticket needs user identity, match/server audience, expiry, unique identifier and verifiable issuance. Consumption must be atomic so concurrent replay admits only once. Choosing JWT syntax does not supply these guarantees.
-
-Define cancellation, server reassignment, reconnects, clock skew, consumed tickets and key rotation. Do not treat a provider ID token as an unlimited game admission credential.
-
-Implementation will need checks for wrong issuer/audience, expiry, revocation, replay, concurrent consumption and blocked accounts alongside successful login. This is the design for that work, not a record of completed provider configuration or integration.
-
-Official reference checked **2026-12-13**: [Server verification of Google ID tokens](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token). Its web flow is not automatically a native flow.
-
-[Lobby](lobby-api.en.html) · [Allocation](matchmaking.en.html) · [Secrets/TLS](security.en.html)
+A reviewed contract and failure matrix, **not working login**. Decide signing-key
+storage, trusted time, nonce persistence and outage policy before implementation.
+Do not paste real tokens into examples or public issues. This exercise creates no
+accounts/resources to clean up.
+[Next: matchmaking design](matchmaking.en.html).

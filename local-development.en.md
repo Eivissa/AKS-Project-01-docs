@@ -1,75 +1,65 @@
 ---
 layout: default
-title: "Windows local setup and verification layers"
+title: "Lab 00 — local development"
 lang: en
 ---
 
-# Windows local setup and verification layers
+[한국어](local-development.html) · [Curriculum](development.en.html)
 
-[한국어](local-development.html) · [Handbook](development.en.html)
+# Lab 00 — local development
 
-Two browser tabs are the simplest starting point for a match. Run these commands in the original game repository: the public documentation repository does not contain the game code.
+**Goal:** build and test an authorized source checkout.
+**Prerequisites:** Git, Windows/PowerShell, Node **>=22.15.0** and npm.
+The public documentation repository cannot run this game. Obtain source through
+your authorized access process; no anonymous private-repository clone is assumed.
 
-## Prerequisites and installation
+## Steps
 
-Use Windows/PowerShell, Node.js **22.15 or later**, npm and the game source. Godot checks require a separate engine installation. Run commands at the project root.
+1. Open your authorized source directory. Verify `lab-v1`; do not switch or modify
+   a `main` checkout with unrelated work.
+2. Stop this project's Vite/esbuild sessions with Ctrl+C before `npm ci`.
+3. Install and validate from the **source root**:
 
 ```powershell
+git branch --show-current
+Test-Path .\apps\game-server\src\game.ts
 node --version
-npm --version
 npm ci
 npm run typecheck
 npm test
 ```
 
-Before `npm ci`, check whether this project's Vite/esbuild development server is running. For file-lock errors, stop only the related terminal/process and retry; never kill all Node processes. Dependency installation does not prove gameplay.
+Expected: `lab-v1`, `True`, supported Node, successful workspace builds and Node
+regressions. Tests use short-lived local servers; this does not run Godot/Docker/AKS.
 
-## Smallest browser check
-
-After `npm test` builds the project, use two PowerShell terminals at the project root:
+4. In one source-root terminal, start the local game:
 
 ```powershell
-# Terminal 1
+$env:GAME_HOST = '127.0.0.1'
+$env:GAME_PORT = '7654'
+$env:AGONES_ENABLED = 'false'
+Remove-Item Env:GAME_JOIN_TOKEN -ErrorAction SilentlyContinue
 npm run start:game
 ```
 
-```powershell
-# Terminal 2
-npm run dev:client
-```
+Use a fresh development shell without inherited production/TLS/drain settings.
+Token-free mode is **loopback browser development only**, not native/container
+or remote access. Do not weaken admission to make a connection work.
 
-The default game URL is `ws://127.0.0.1:7654/`. Use Vite's reported UI address; default admitted Origins are `http://localhost:5173` and `http://127.0.0.1:5173`. If Vite selects another port, diagnose Origin mismatch instead of removing restrictions.
-
-In a fresh default loopback shell, an allowed browser Origin works without a token. Existing environment variables can change this behavior; inspect them. A token-configured server requires matching credentials. Origin-less native access is not tokenless browser development.
-
-Connect two tabs and check the same room, start, movement, scores, 60-second results and replay. Stop your own server terminal afterward.
-
-## Checking two real engine processes
-
-Replace this example with the actual installed executable; the path does not imply installation.
+5. In another source-root terminal:
 
 ```powershell
-$env:GODOT_EXECUTABLE = 'C:\Tools\Godot\Godot.exe'
-npm run test:godot
-Remove-Item Env:GODOT_EXECUTABLE
+Invoke-RestMethod 'http://127.0.0.1:7654/healthz'
+npm run dev:client -- --host 127.0.0.1
 ```
 
-The test is written to launch a server and **two independent engine processes** on temporary loopback ports with temporary credentials, checking a real 60-second match, matching results and replay. Expect over a minute. Default headless execution is separate from visual/manual assessment.
+Open the printed Vite address (normally `http://127.0.0.1:5173`). A different port
+requires an exact matching `ALLOWED_ORIGINS` entry and game-server restart.
 
-## What each layer establishes
+## Result / cleanup
 
-| Check | Establishes | Does not replace |
-| --- | --- | --- |
-| typecheck | TypeScript static checks | Runtime JSON validation |
-| npm test | Workspace build and server/rule/admission regression | Godot, Docker or AKS execution |
-| test:godot | Real engine integration | Exported application, remote certificates, usability |
-| Container execution | Image/environment/non-root behavior | Real AKS placement or CSI |
-| Allocated AKS match | That path and approved scenario | Public service, load or recovery |
-
-Checks performed when this article was first published are in the [work record](https://github.com/Eivissa/AKS-Project-01-docs/issues/10). This is an execution guide, not a new run of every command above.
-
-For failures, narrow down build, process startup, Origin, credentials and rules in turn. A timeout alone does not establish correct authentication rejection. Use temporary test ports and clean up only the processes you created.
-
-References checked **2026-12-13**: [Node.js test runner](https://nodejs.org/api/test.html), [Godot WebSocket](https://docs.godotengine.org/en/4.7/tutorials/networking/websocket.html).
-
-[Godot](godot-client.en.html) · [Browser](browser-client.en.html) · [Remote troubleshooting](troubleshooting.en.html)
+Health reports `ok`; the browser displays connection controls. Stop both foreground
+processes with Ctrl+C when finished. Do not kill all Node processes on the PC.
+An `EPERM` install failure is a reason to identify this checkout's file-locking
+process, not to disable protections.
+[Next: Lab 01 server](game-server.en.html).

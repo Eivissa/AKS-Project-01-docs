@@ -1,137 +1,85 @@
 ---
 layout: default
-title: The Azure journey
+title: "Lab 06 — offline Azure and AKS preparation"
 lang: en
 ---
 
-[한국어](azure.html) · [Overview](index.en.html)
+[한국어](azure.html) · [Curriculum](development.en.html)
 
-# The Azure journey
+# Lab 06 — offline Azure and AKS preparation
 
-After the local game came the move to Azure. Uploading an image was only part
-of it: nodes, a registry, networking, identities and secret access had to line up.
+**Goal:** compile IaC and render manifests **without cloud writes**.
+**Prerequisites:** authorized source; installed Bicep CLI and kubectl.
+Compilation/rendering needs no Azure account or cluster. Tools must already be
+installed; dependency downloads may require Internet.
 
-## Decide what changes before running the command
+## 1. Compile templates locally
 
-AI helped connect resources, dependencies, supported combinations, commands and
-their results. Actual changes followed checks and approval of the subscription,
-region, cost and scope. Asking about the next step was different from authorizing it.
+In **source-root PowerShell**, stdout avoids generated JSON files:
 
-The work spans game code, images, infrastructure, access, secrets, Agones,
-workloads, restricted gameplay and remote TLS. This is not a list of completed
-features. Some preparation overlaps, but real pulls, for example, require both
-ACR and a published image.
+```powershell
+bicep --version
+bicep build .\infra\azure\main.bicep --stdout | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Bicep compilation failed' }
+bicep build .\infra\azure\vpn-private-access.bicep --stdout | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'VPN template compilation failed' }
+```
 
-## 1. Fix target, cost and support boundaries
+Expect exit 0; review all warnings. Do not copy environment-specific defaults
+from source helpers into public examples or reuse first-provisioning scripts
+against an existing environment.
 
-Check subscription, region, permissions, quotas, SKUs, node OS/architecture and
-the AKS/Agones support intersection. Separate operator/game access; design
-system/game pools, address ranges, registry, identities, secrets, logs and budgets.
-Dated estimates are not spending caps.
+## 2. Render without applying
 
-Inspect organizational policies and existing resources read-only. Successful
-metadata lookup does not prove capacity, effective authorization, policy or login.
+```powershell
+kubectl kustomize .\deploy\kubernetes\aks-lobby
+kubectl kustomize .\deploy\kubernetes\aks-policies
+kubectl kustomize .\deploy\agones-aks
+```
 
-## 2. Validate IaC and what-if before applying
+Expect YAML; `REPLACE_WITH_...` placeholders are intentional here, **not deployable
+values**. Inspect separate lobby/game namespaces, image/Secret metadata and
+the game TCP hostPort range `7000-7099` (container `7654`). Render is not API
+schema validation, generated-Pod admission, scheduling, CSI or network acceptance.
 
-Check Bicep syntax/lint, parameters and offline tests, then review what-if against
-the actual scope. Stop for unexpected deletion, privilege expansion or network
-changes. Apply only after separate scope/cost approval.
+For optional installed Go tooling:
 
-Static checks and what-if do not guarantee provisioning, policy, capacity or
-data access. Do not blindly rerun first-provisioning procedures against an
-existing environment; change only the reviewed incremental scope.
+```powershell
+Push-Location .\tests\aks
+try { go test -count=1 ./... } finally { Pop-Location }
+```
 
-Automation still separates checks from application. The
-[infrastructure CI/CD sequence](cicd.en.html), documented on **2026-12-14**,
-starts with credential-free PR checks, then planned changes, human approval,
-incremental apply, acceptance and drift inspection. Existing Bicep and manual
-deployment records do not establish an automated infrastructure pipeline.
+Tests may download Go modules; they use offline fixtures/rendering, not a live
+deployment. `Render-AksManifests.ps1` later requires approved immutable digests,
+identity and Secret-version metadata; do not fabricate production inputs.
 
-## 3. Separate foundation from private operator access
+## 3. STOP — live access and changes need separate approval
 
-AKS, ACR, identities and networking do not guarantee the operator can reach a
-restricted Key Vault. The project used separately approved private connectivity,
-P2S VPN and a DNS resolver path, with the user importing a profile and signing
-in through the official client.
+Before any live query, approve subscription/tenant, region, cluster, access,
+cost and scope. Only then may an authorized operator use read-only inspection:
 
-Check domain NRPT, private answers, routing, TLS and API permissions in sequence.
-Do not reopen public access or bypass organizational policy. See the
-[diagnostic case](troubleshooting.en.html).
+```powershell
+# Only in an already approved operator session/context.
+kubectl config current-context
+kubectl get nodes
+kubectl get gameservers -n multiplayer
+```
 
-## 4. Supply secrets and images
+Do not share raw output. No `apply`, deployment creation, ACR build/push,
+allocation, secret reads/writes or resource deletion is authorized here.
+Future change gates: reviewed incremental plan/what-if → explicit cost/change
+approval → policy before game namespace → Agones/workloads → actual acceptance →
+approved teardown. What-if is a separate live planning step, not offline proof.
 
-Generate/store secrets without console, argument or file disclosure; constrain
-reads to the necessary individual secret. Prepare Pod identity/CSI, but verify
-real mounts when workloads run.
+## Result / cleanup
 
-Build reviewed source snapshots and track immutable digests. Records include an
-approved ACR remote build when the local Linux engine was unavailable—not proof
-of local Docker execution. See [images](delivery.en.html) and [secrets](security.en.html).
+Record local exit codes and remaining placeholders. No cloud resources were
+created, so there is no cloud cleanup command. Never delete existing resources
+as “lab cleanup”. [Next: Lab 07](operations.en.html).
 
-## 5. Apply Pod policy before installing Agones
-
-Check pinned charts/values/images against cluster compatibility. Verify system
-controller/game placement and CSI components on intended nodes.
-
-Do not solve Dynamic hostPort versus baseline policy by broadly permitting
-everything. Apply constrained port/non-root/no-escalation compensating policy
-before the exception namespace is used. Fail-open policy or broad hostNetwork/root
-exceptions are not the goal.
-
-## 6. Apply workloads and inspect actual Pods
-
-Rendering/server dry-run does not establish pulls, generated Pod admission or
-CSI. After approval, apply pinned image/Secret versions and verify separately:
-
-- Actual pools, runtime user, root filesystem and privileges.
-- Pulls, CSI mount/synchronization and intended Secret version.
-- Lobby health, GameServer Ready/SDK Health and events.
-- Allowed Pods and rejected unsafe variants. Earlier structural failure does
-  not exercise the intended policy.
-
-Multiple replicas on one node do not establish node-failure tolerance.
-
-## 7. Test allocation, admission and a bounded match
-
-The match test was limited to one approved allocation and a loopback-only tunnel,
-without Internet ingress. Missing/wrong tokens returned HTTP 401; valid
-credentials allowed two Godot windows to share the room and match.
-
-Reviewed operational records include real workloads/CSI, tunneled health/401
-checks, two Godot windows, a server match-start record and user-observed result
-screens. This is **record review**, not independent re-execution for this
-documentation task. Independent server measurement of final scores, winners,
-completion and exact elapsed time remains a limitation.
-
-If approval excludes replay, do not run a general automated test that includes it.
-Clean up your clients/tunnel and handle an allocated server through separately
-approved empty-server retirement: match completion does not imply automatic
-cleanup.
-
-## 8. Remote TLS and full service remain separate gates
-
-Remote access needs WSS, certificate/name validation, renewal and blocked plaintext
-bypasses. Browser delivery also needs HTTPS and exact Origin tests. Tunnel
-gameplay does not demonstrate this path.
-
-Then verify user login/sessions, single-use tickets, automatic allocation,
-durable results, match-aware shutdown, load, node failure, recovery and cost.
-See [operations](operations.en.html).
-
-This account uses code, work records and references from **2026-12-13**, with
-actual subscriptions, resource names, addresses, permissions and raw logs left
-out. It is not a current cluster query; recheck targets, commands, prices and
-state before another run. Publishing these docs does not change Azure, and the
-website's HTTPS is separate from game WSS.
-
-## Official references
-
-- [AKS introduction](https://learn.microsoft.com/en-us/azure/aks/what-is-aks)
-- [Agones documentation](https://agones.dev/site/docs/overview/)
-- [Azure VPN Client DNS and NRPT settings](https://learn.microsoft.com/en-us/azure/vpn-gateway/azure-vpn-client-optional-configurations)
-- [Bicep what-if](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-what-if)
-- [AKS Key Vault CSI](https://learn.microsoft.com/en-us/azure/aks/csi-secrets-store-driver)
-- [GameServerAllocation](https://agones.dev/site/docs/reference/gameserverallocation/)
-
-[Handbook](development.en.html) · [AI collaboration](ai-collaboration.en.html) · [Public WBS](wbs.en.html)
+Official references, **2026-12-15**:
+[Bicep build](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/bicep-cli#build),
+[AKS quickstart](https://learn.microsoft.com/en-us/azure/aks/learn/quick-kubernetes-deploy-cli)
+(reference only, do not run its deployment),
+[Agones example](https://agones.dev/site/docs/getting-started/create-gameserver/)
+(its UDP demo is not this TCP WebSocket game).

@@ -1,49 +1,63 @@
 ---
 layout: default
-title: "Godot client, input and rendering"
+title: "Lab 03 — Godot native clients"
 lang: en
 ---
 
-# Godot client, input and rendering
+[한국어](godot-client.html) · [Curriculum](development.en.html)
 
-[한국어](godot-client.html) · [Handbook](development.en.html)
+# Lab 03 — Godot native clients
 
-The client uses Godot 4.7 and GDScript; the execution instructions use engine 4.7.2. Opening it in the .NET editor distribution still runs GDScript and does not require the C# SDK.
+**Goal:** run two GDScript clients against the existing Node server.
+**Prerequisites:** Lab 00, authorized source, official Godot **4.7** engine
+(source baseline: 4.7.2), free local port 7654. Project:
+`apps\godot-client\project.godot`; scene: `main.tscn`. No C#/.NET SDK is required.
+Close Lab 00's game server first; keep the browser client source.
 
-## The engine owns presentation and input
+## Steps
 
-Godot handles connection, waiting, play and results screens, plus WASD/arrows. It draws final positions and scores from the server; movement on screen does not override them.
+1. In a fresh **source-root PowerShell**, select your installed console executable
+   and generate a temporary credential without printing it:
 
-The existing Node.js protocol led to `WebSocketPeer` and JSON rather than Godot high-level multiplayer RPC. The retained browser test UI is a separate application, not a Godot web export.
+```powershell
+$Godot = (Read-Host 'Full path to official Godot 4.7 console executable')
+& $Godot --version
+$project = Join-Path (Get-Location).Path 'apps\godot-client'
+$env:GAME_HOST = '127.0.0.1'
+$env:GAME_PORT = '7654'
+$env:AGONES_ENABLED = 'false'
+$env:GAME_SERVER_URL = 'ws://127.0.0.1:7654/'
+$env:GAME_JOIN_TOKEN = node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))"
+npm run build --workspace @aks-game/game-server
+$game = Start-Process node -ArgumentList 'apps\game-server\dist\index.js' -PassThru
+```
 
-## Scene/script boundaries
+2. Wait for `listening`, then check health and launch both clients from that
+   **same shell** so they inherit the runtime token:
 
-| Responsibility | Current structure | Check when changing |
-| --- | --- | --- |
-| UI composition and states | Main scene/script | Connect, start, results, replay |
-| Transport | Connection script | Polling, open state, packets, close/errors |
-| Arena | Rendering/direction script | Server coordinates, focus, stopping |
-| Integration checks | Engine-run test script | Two independent processes and results |
+```powershell
+Invoke-RestMethod 'http://127.0.0.1:7654/healthz'
+$first = Start-Process $Godot -ArgumentList @('--path', "`"$project`"") -PassThru
+$second = Start-Process $Godot -ArgumentList @('--path', "`"$project`"") -PassThru
+```
 
-Never store a convenient token in a scene. Supply endpoint and credentials at runtime, keeping secrets out of resources and exported packages.
+3. Connect both windows, start a match, focus an arena and move with WASD/arrows.
+   Compare final scores/winners after 60 seconds; try replay.
 
-## Connection lifecycle
+## Expected result / cleanup
 
-1. Validate endpoint and runtime credential. Reject remote plaintext `ws://`; use WSS with certificate verification remotely.
-2. Native handshakes use `Authorization: Bearer ...`.
-3. Poll every frame and synchronize connecting/open/closed states with the UI.
-4. Parse text packets and validate fields, numbers and player counts before rendering.
-5. Send directions at target 10Hz, including zero movement when focus is lost.
-6. Surface closure/errors and allow reconnection.
+`WebSocketPeer` sends JSON with runtime Authorization, not Godot multiplayer RPC.
+Native admission requires a token even on loopback; a shared test token is not
+login. Remote endpoints require certificate-validated WSS.
+Close both windows, then in the same shell:
 
-Incoming packets have a 16KiB boundary; binary/invalid state is rejected and outgoing buffering is bounded. Assigning network data to GDScript variables does not establish safety.
+```powershell
+Stop-Process -Id $game.Id
+Remove-Item Env:GAME_JOIN_TOKEN,Env:GAME_SERVER_URL
+```
 
-## Beyond running in the editor
-
-`npm run test:godot` launches two real engine processes to check credential rejection, gameplay, matching results and replay. Node tests cannot cover that path. The executable configuration is in [local setup](local-development.en.html).
-
-Headless results still leave layout, fonts and feel to assess. Delivery means exporting for a target platform and testing runtime credentials, certificates and reconnects on another PC. Web export, store publishing, signing and automatic updates remain outside the completed scope.
-
-Official references checked **2026-12-13**: [Godot 4.7 WebSocket](https://docs.godotengine.org/en/4.7/tutorials/networking/websocket.html), [export](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_projects.html).
-
-[Protocol](game-server.en.html) · [Browser differences](browser-client.en.html) · [Delivery](delivery.en.html)
+Optional engine integration: set `$env:GODOT_EXECUTABLE = $Godot`, then
+`npm run test:godot` (OpenSSL 3.x, roughly four minutes, separate from `npm test`).
+Do not claim engine/export/remote tests passed without running them.
+[Godot 4.7 reference](https://docs.godotengine.org/en/4.7/classes/class_websocketpeer.html),
+checked **2026-12-15**. [Next: lobby](lobby-api.en.html).

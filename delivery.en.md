@@ -1,54 +1,67 @@
 ---
 layout: default
-title: "Containers, images, CI/CD and client delivery"
+title: "Lab 05 — Docker on your PC"
 lang: en
 ---
 
-# Containers, images, CI/CD and client delivery
+[한국어](delivery.html) · [Curriculum](development.en.html)
 
-[한국어](delivery.html) · [Handbook](development.en.html)
+# Lab 05 — Docker on your PC
 
-Moving the game to Azure does not produce every deliverable at once. Server images, the client a player receives and these articles are built differently.
+**Goal:** validate local container configuration, optionally build/run it.
+**Prerequisites:** authorized source, Lab 00, Docker CLI/Compose; a Linux engine
+for execution. Stop manual servers using ports 3000/7654.
+No registry push or cloud build is part of this lab.
 
-See [game and infrastructure CI/CD](cicd.en.html) for current automation and the
-stages still to connect. This article explains deliverables and delivery; the
-new guide separates running checks from the approval-gated roadmap.
+## 1. Render without starting containers
 
-## Separate deliverables
+Run in a fresh **source-root PowerShell**:
 
-Game/lobby servers target Node.js containers. Godot produces a separate executable; the browser produces static assets; documentation produces a Jekyll site. Success for one does not establish another.
+```powershell
+docker compose version
+docker compose config --no-interpolate
+$env:GAME_JOIN_TOKEN = node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))"
+docker compose config --quiet
+```
 
-The current Docker definition separates build/runtime stages, removes development dependencies and runs non-root. Multi-stage alone does not guarantee a minimal or vulnerability-free image.
+The first render retains expressions. `--quiet` validates resolved configuration
+without printing the generated token. **Do not run plain resolved `config`,
+`config --environment` or container inspection dumps with credentials present.**
+Expect two services with loopback-only published ports. Container wildcard bind
+and production mode still require the runtime token.
 
-## Source-to-runtime gates
+## 2. Optional local build/run
 
-| Stage | Output | Real check |
-| --- | --- | --- |
-| Check/build | Types, tests, compiled output | Failures block progress |
-| Image build | Registry image | Intended source/platform/arguments |
-| Identification/review | Immutable digest, findings | Trace the artifact despite mutable tags |
-| Render deployment | Environment manifests | Secrets, policy, placement, image |
-| Startup | Pull, Pod, Ready/Health | Permissions, CSI, user, connectivity |
-| Function | Approved match/rejection tests | Results, limits, cleanup |
+Builds fetch base images, npm packages and OS updates: not air-gapped/offline.
+If the Linux engine is unavailable, stop and record that limitation; do not
+silently substitute a billable ACR build.
 
-An operational record used **ACR remote build from a reviewed Git snapshot** when the local Docker Linux engine was unavailable. That did not verify local Docker execution; it also avoided mixing uncommitted changes into the build. Cloud builds need separate cost/permission approval.
+```powershell
+docker version
+docker compose build
+docker compose up -d
+docker compose ps
+Invoke-RestMethod 'http://127.0.0.1:3000/healthz'
+Invoke-RestMethod 'http://127.0.0.1:7654/healthz'
+```
 
-## Separate CI identities
+Expected: running lobby/game and `ok` probes. Inspect
+`deploy\docker\server.Dockerfile`: build/runtime stages include `packages`,
+production dependencies and non-root `USER node`. This is not a vulnerability
+scan or proof of cluster pulls.
 
-Test CI, Azure image publication, cluster deployment and public-doc mirroring have different permissions. Designing OIDC is not proof of configured federation, audiences, roles or environment approvals. A documentation deploy key does not administer Azure.
+## 3. Cleanup / next
 
-A check workflow does not imply automated image publication, scanning, deployment or rollback. Review Action/image versions, dependency locks, secret redaction and untrusted-PR boundaries.
+In the same source-root shell:
 
-## Rollback is more than selecting an old image
+```powershell
+docker compose down
+Remove-Item Env:GAME_JOIN_TOKEN
+```
 
-Track previous digests, configuration, Secret versions and schema compatibility. Replace only approved empty servers, not active matches. Image OS scanning and actual rollback exercises are separate from builds and were not freshly performed for this article.
+Do not delete shared images/volumes indiscriminately. Godot export, browser
+HTTPS/WSS, image digest/scan and AKS rollout are separate deliverables.
+[Next: Lab 06 IaC](azure.en.html).
 
-## Delivering clients
-
-Godot needs target export templates, packaging, signing, installation/update review and testing on another PC. Browser delivery needs HTTPS hosting, WSS and exact Origin tests. Never embed long-lived credentials in either artifact.
-
-A green workflow is a starting point. Trace the reviewed source through the image to the real pull and runtime behavior. If only the build was checked, record that; if a match ran, record its route and rejection tests too. That makes the result useful when returning to it later.
-
-References checked **2026-12-13**: [Docker multi-stage builds](https://docs.docker.com/build/building/multi-stage/), [Godot export](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_projects.html).
-
-[Azure gates](azure.en.html) · [Operations/rollback](operations.en.html) · [Docs pipeline](publishing.en.html)
+Official [Compose config](https://docs.docker.com/reference/cli/docker/compose/config/),
+checked **2026-12-15**.

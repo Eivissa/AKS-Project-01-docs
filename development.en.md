@@ -1,65 +1,57 @@
 ---
 layout: default
-title: Detailed component handbook
+title: "lab-v1 curriculum"
 lang: en
 ---
 
-[한국어](development.html) · [Overview](index.en.html)
+[한국어](development.html) · [Start](index.en.html)
 
-# Detailed component handbook
+# lab-v1 curriculum
 
-Game code and Azure operations cover too much ground for one article, so the
-notes are grouped by topic. Read them in order or start with the piece you need.
-[Working with AI](ai-collaboration.en.html) provides the background between them.
+**Goal:** work from a local game to deployment preparation without confusing
+source checks, local execution and live infrastructure acceptance.
+Prerequisites: Windows/PowerShell, Node **>=22.15.0**, and authorized source
+access for executable labs. Public-doc-only readers can follow diagrams/design.
 
-For a visual starting point, open the [architecture diagrams](architecture-diagrams.en.html).
-The [game networking guide](game-networking.en.html) adds protocol layers and synchronization techniques such as prediction/interpolation, with diagrams.
-For current automated checks and approval-gated delivery plans, start with
-[game and infrastructure CI/CD](cicd.en.html).
+## Ordered labs
 
-## 1. Design and run the game on two screens
+1. **00** [Local development](local-development.en.html): install, typecheck, test.
+2. **01** [Game server](game-server.en.html) and [game design](game-design.en.html):
+   inspect authoritative rules before changing clients.
+3. **02** [Browser client](browser-client.en.html) and
+   [game networking](game-networking.en.html): play and inspect messages.
+4. **03** [Godot client](godot-client.en.html) and [lobby API](lobby-api.en.html):
+   native token admission and HTTP health are separate paths.
+5. **04** [Architecture](architecture.en.html) and
+   [diagram exercises](architecture-diagrams.en.html): trace actual vs planned.
+6. **05** [Delivery](delivery.en.html): local Docker configuration/build/run.
+7. **06** [Azure](azure.en.html): offline IaC/rendering, then approval gates.
+8. **07** [Operations](operations.en.html) and [security](security.en.html):
+   liveness, readiness, admission and match protection.
+9. **08** [CI/CD](cicd.en.html) and [publishing](publishing.en.html):
+   inspect automation; verify both editions without merging their content.
 
-| Order | Chapter | Reader outcome |
-| --- | --- | --- |
-| 1 | [Design, rules, UI and assets](game-design.en.html) | Play loop, UI states, rights, accessibility/localization |
-| 2 | [Architecture and status](architecture.en.html) | Responsibilities, flow, implementation versus goals |
-| 3 | [Server and protocol](game-server.en.html) | Authority, messages, timing, input/resource limits |
-| 4 | [Godot client](godot-client.en.html) | Scenes, GDScript, input, rendering, connection |
-| 5 | [Browser test UI](browser-client.en.html) | Canvas, header differences, Origin, remote UI |
-| 6 | [Windows setup/testing](local-development.en.html) | Installation, two tabs, real engines, evidence layers |
+## Design and reference exercises
 
-## 2. Grow from a game into a service
+- [Identity](identity.en.html): account/session/ticket contract — **not implemented**.
+- [Matchmaking](matchmaking.en.html): allocation/retry contract — **not implemented**.
+- [Persistence](persistence.en.html): idempotent result contract — **not implemented**.
+- [Troubleshooting](troubleshooting.en.html): isolate process, TCP, DNS, TLS and authorization.
+- [AI collaboration](ai-collaboration.en.html): evidence-led change review.
+- [WBS](wbs.en.html): public task history and publication acceptance.
 
-| Order | Chapter | Reader outcome |
-| --- | --- | --- |
-| 7 | [Lobby API](lobby-api.en.html) | Current health versus future HTTP responsibilities |
-| 8 | [Identity, sessions and tickets](identity.en.html) | User/operator/CI identity, expiry, single consumption |
-| 9 | [Matching, allocation and lifecycle](matchmaking.en.html) | Fleet, Ready/Allocated, capacity, retirement/draining |
-| 10 | [Data and durable results](persistence.en.html) | Memory, persistence, idempotency, backup/recovery |
-| 11 | [Admission, secrets and TLS](security.en.html) | Origin, tokens, CSI, WSS, Pod/hostPort boundaries |
+## Evidence checkpoint
 
-These chapters include **design for unimplemented features**. Today's lobby is
-health-only, the shared token is not an account/single-use ticket, and matches
-are in memory.
+In the authorized **source root**, not the public docs checkout:
 
-## 3. Configure and operate Azure
+```powershell
+git branch --show-current
+node --version
+npm run typecheck
+npm test
+```
 
-| Order | Chapter | Reader outcome |
-| --- | --- | --- |
-| 12 | [Containers, images and CI/CD](delivery.en.html) | Source snapshots, digests, permissions, scanning/rollback, client delivery |
-| 13 | [Azure/AKS configuration gates](azure.en.html) | Approval, IaC, networking/identity, Agones, actual-match evidence |
-| 14 | [VPN/DNS/NRPT troubleshooting](troubleshooting.en.html) | Separate private routing, resolution, TLS and permission |
-| 15 | [Observability, incidents, maintenance and cost](operations.en.html) | Log limits, match protection, alerts, teardown/recovery |
-| 16 | [Documentation and automatic publication](publishing.en.html) | Curated source, least-privilege mirroring, Pages, WBS |
-| 17 | [Game and infrastructure CI/CD](cicd.en.html) | Current jobs/evidence boundaries, real-client CI, approved infrastructure changes and acceptance |
-
-## Reading the record
-
-The articles use code and work records from **2026-12-13**, distinguishing
-implemented behavior, recorded runs and future work. References are linked at
-the end of each article. This is not a complete commercial-game feature set.
-The CI/CD guide and its handbook links were added on **2026-12-14**.
-
-Some commands need access to the private game source; this documentation
-repository alone cannot run it. Article updates and publication checks are
-recorded in the [public WBS](wbs.en.html).
+Expect `lab-v1`, supported Node and passing checks. Record actual failures instead
+of borrowing past results. Godot, Docker, remote WSS and AKS each need separate
+validation. Cleanup: stop only your lab processes; follow each lab's cleanup.
+[Begin Lab 00](local-development.en.html).

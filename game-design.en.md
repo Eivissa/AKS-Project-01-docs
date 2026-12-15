@@ -1,51 +1,76 @@
 ---
 layout: default
-title: "Game design, rules, UI and assets"
+title: "Lab 01 exercise — game rules"
 lang: en
 ---
 
-# Game design, rules, UI and assets
+[한국어](game-design.html) · [Lab 01](game-server.en.html)
 
-[한국어](game-design.html) · [Handbook](development.en.html)
+# Lab 01 exercise — game rules
 
-The game is deliberately simple: join a room, collect coins and compare scores after 60 seconds. It supports 2–8 players, with shared winners in a tie.
+**Goal:** turn rules into observable checks without changing the game.
+**Prerequisites:** authorized source, Lab 00 build; for manual play, two
+[browser clients](browser-client.en.html).
 
-## Start with one playable loop
+## Steps
 
-Waiting, starting, collecting, results and replay form the backbone. That loop needs to agree on two screens before login screens or polished assets become useful.
+1. Trace `Game.start`, `tick`, `leave`, `snapshot` in
+   `apps\game-server\src\game.ts`. Predict each result before testing:
 
-Even a small game needs answers about who can start, capacity, mid-match joins and departed players' scores. Writing those down keeps server, UI and tests from describing different games.
+| Action | Expected result |
+| --- | --- |
+| Start with one connected player | Error; no match |
+| Start with 2–8 players | Fresh scores, 12 coins, 60-second timer |
+| Move diagonally | No diagonal speed bonus |
+| Stop sending input | Movement stops after stale-input expiry |
+| Reach a coin | Server increments score and replaces the coin |
+| Reach 60 seconds | Frozen results, all tied highest scorers win |
+| Everyone leaves | Room resets |
 
-## Rules meet presentation
+2. In the **source-root PowerShell**, check the boundary cases:
 
-| State/rule | Player needs | Observable result |
-| --- | --- | --- |
-| Waiting | Connection, own identity, capacity | Matching membership on both screens |
-| Start | At least two; no mid-match joins | UI state agrees with server rejection |
-| Movement/coins | WASD/arrows; server authority | No diagonal speed boost or out-of-bounds movement |
-| Results | Clock, scores, winners/tie | Identical final results |
-| Disconnect/replay | Disconnect notice; fresh game | Departed scores retained; replay scores reset |
+```powershell
+npm run build --workspace @aks-game/game-server
+node --test --test-name-pattern="match lasts exactly|server bounds movement" tests\smoke.test.mjs
+```
 
-These rules and values describe the current code.
+3. Copy this into the same shell to run the server's `Game` directly.
+   Advance a virtual clock without waiting a minute or changing server policy.
 
-## Prototype presentation is not finished content
+```powershell
+@'
+import assert from "node:assert/strict";
+import { Game } from "./apps/game-server/dist/game.js";
 
-The current presentation uses simple shapes and UI to expose networking and scoring. Characters, animation, sound effects, music, story and monetization are not a finished content set.
+const game = new Game();
+game.join("lab-a");
+assert.match(game.start(0), /At least two/);
+game.join("lab-b");
+assert.equal(game.start(0), undefined);
+assert.equal(game.input("lab-a", 1, 0, 0), undefined);
+const moved = game.snapshot(100);
+assert.equal(moved.players[0].x, 78);
+assert.equal(game.input("lab-a", 2, 0, 100), "Movement axes must be finite numbers between -1 and 1.");
+assert.equal(game.snapshot(59999).phase, "playing");
+const result = game.snapshot(60000);
+assert.equal(result.phase, "results");
+assert.equal(result.remainingMs, 0);
+console.log({ xAfter100ms: moved.players[0].x, phaseAt60000ms: result.phase });
+'@ | node --input-type=module
+```
 
-Adding assets means tracking source, creator, license, modification/redistribution terms, attribution and target platforms. AI-generated images or music need rights review too. No new assets were added while editing these articles.
+Expect `xAfter100ms: 78` and `phaseAt60000ms: 'results'`.
+Invalid input is rejected; results begin at server time 60,000ms, not earlier.
+This does not validate real sockets, Godot or a cluster.
 
-## UI, accessibility and localization
+4. Play once, compare both result screens, then choose **Play again**. Confirm
+fresh scores/time. Do not edit match duration, capacity or disconnection policy
+just to shorten the exercise.
 
-Check names, borders and text alongside color when identifying a player or winner. Review window sizes, fonts, contrast, keyboard focus and movement while typing. Both clients must explain connection, error, waiting and result states.
+## Result / cleanup
 
-Bilingual website documentation does not establish localized game UI. Game translation, remappable controls, assistive-technology support and target-specific accessibility evaluation remain separate work.
-
-## Correct rules are not the same as good play
-
-AI can help find ambiguous rules or missing screen states, but readability and feel need play feedback. Headless checks can establish scores and state without saying whether layout or music works.
-
-Start with matching waiting/play/results/replay states, stopping on focus loss, recovery from errors and score/tie presentation. Distribution adds asset rights, target performance, exported binaries and installation/update paths.
-
-Official references checked **2026-12-13**: [Godot asset import](https://docs.godotengine.org/en/4.7/tutorials/assets_pipeline/import_process.html), [project export](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_projects.html).
-
-[Server rules](game-server.en.html) · [Godot input/UI](godot-client.en.html) · [Client delivery](delivery.en.html)
+Write a small observation table: action, expected, actual. If UI timing differs,
+inspect server snapshots before changing rules; packet arrival is not the server
+clock. Close your tabs and stop your own servers. No durable results or reconnect
+recovery are promised.
+[Next: Lab 02](browser-client.en.html) · [Persistence design](persistence.en.html).

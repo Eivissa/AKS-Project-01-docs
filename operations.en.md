@@ -1,55 +1,60 @@
 ---
 layout: default
-title: "Observability, incidents, maintenance and cost"
+title: "Lab 07 — health and match lifecycle"
 lang: en
 ---
 
-# Observability, incidents, maintenance and cost
+[한국어](operations.html) · [Curriculum](development.en.html)
 
-[한국어](operations.html) · [Handbook](development.en.html)
+# Lab 07 — health and match lifecycle
 
-After a game runs once, different questions remain: where to look when access fails, how to update a server with a match on it, and which resources still cost money while nobody plays.
+**Goal:** distinguish responsive process, ready service and working game.
+**Prerequisites:** [Lab 00](local-development.en.html) game and
+[Lab 03 lobby](lobby-api.en.html), local source-root PowerShell.
 
-## What to observe
+## Steps
 
-| Layer | Signals | Interpretation limit |
-| --- | --- | --- |
-| Game | Start/end/results, players, active matches | Current health has no match/connection counts |
-| Connections | Rejection codes/reasons, closure, latency | Timeout is not authentication rejection |
-| Agones | Ready/Allocated, failures, buffer | State is not actual match count |
-| Kubernetes | Pending, restarts, events, placement | Replicas do not guarantee node separation |
-| Azure | Identity, network, pulls, CSI, ingestion | Configuration is not successful operation |
+1. Probe both local processes:
 
-Current startup logs are not sufficient structured evidence for independently verifying every final score, winner and match end. User observation across two windows differs from independent server result measurement.
+```powershell
+foreach ($port in @(3000,7654)) {
+    foreach ($path in @('livez','healthz')) {
+        Invoke-RestMethod "http://127.0.0.1:$port/$path"
+    }
+}
+```
 
-## Incident sequence
+Default local expectation: all return `ok`. `/livez` means the process responds;
+`/healthz` reflects readiness. Neither proves clients can authenticate/play.
+With TLS reload, expired active certificates can block readiness/new joins while
+existing WSS survives; new clients still enforce TLS trust.
 
-Record symptoms and impact, then last changes, image/configuration versions and relevant events. Separate DNS/TCP/TLS/permissions, pulls, Pod admission, CSI and application behavior. Do not collect secrets, raw sensitive headers or unnecessary personal data.
+2. Play the [two-tab match](browser-client.en.html). During play, try a third
+   join: expect rejection. After results, verify replay; disconnect everyone and
+   reconnect to confirm room reset.
+3. Run focused local lifecycle regressions after the Lab 00 build:
 
-Healthy control planes/Pods can coexist with failed gameplay. Conversely, expected policy rejection should not trigger removal of protections. Recheck success and intended rejection after recovery.
+```powershell
+node --test --test-name-pattern="opt-in drain|idle drain|drain deadline" tests\smoke.test.mjs
+```
 
-## Maintenance and match protection
+Expect selected cases to pass; they use mock SDK/timing controls, not real
+Agones/Linux signals or cluster deletion.
 
-The operating procedure calls for periodic AKS patch/node-image/Agones compatibility review and approved maintenance windows—not an installed scheduler. Assess urgent security notices immediately.
+## Operator checklist — design, not an apply instruction
 
-Block new allocation/admission and establish zero active matches and connections on affected servers. Automatic draining is incomplete: Ready/Allocated, elapsed match duration and health do not prove emptiness. PDBs cannot prevent all scaling, forced shutdown or failures.
+- Default `GAME_DRAIN_ENABLED` is off. Opt-in draining blocks joins/starts/replays,
+  keeps active play/Health, waits at most 70 seconds, then bounded SDK shutdown.
+- With Agones and draining enabled, starting requires observed **Allocated**;
+  the server does not allocate itself. A TLS eligibility label is asynchronous,
+  not atomic allocation exclusion or withdrawal.
+- Before rollout/scale-down, inspect active matches, previous image digest,
+  configuration/Secret versions and approved grace/rollback path.
+- PDB cannot guarantee survival of node failure/forced deletion. In-memory state
+  and best-effort result delivery are not durable recovery.
 
-## Cost categories
+## Cleanup / next
 
-Review node compute/disks, registry/builds, egress/public IPs, VPN/Private Resolver/Private Endpoint, log ingestion/retention and Key Vault operations. Future databases add costs. Always-on connectivity can matter even for a small game.
-
-Region, SKU, lifetime, taxes and volume vary; this is neither a quote nor an account billing audit. **Budgets alert rather than automatically cap spend; stopping AKS is not deletion or zero cost.** Distinguish public Pages from Actions usage in the private source repository.
-
-## Teardown and restoration
-
-Use an actual, separately approved inventory to remove consumers, workloads, cluster extensions and infrastructure in order. Decide image/log/backup retention and recovery policy. Do not default to deleting an entire resource group.
-
-Recheck retained disks, IPs, registry/log resources and delayed charges. Backup/soft-delete configuration does not establish immediate erasure or successful recovery; test restored access, data and connectivity.
-
-## Before real operation
-
-Concurrent rooms, connection latency, load, alert delivery, node failure, result recovery, credential rotation and empty-server updates still need measurement. These are operating notes, not a fresh monitoring, load, recovery or billing test run.
-
-References checked **2026-12-13**: [Azure Monitor for Kubernetes](https://learn.microsoft.com/en-us/azure/azure-monitor/containers/kubernetes-monitoring-overview), [AKS cost optimization](https://learn.microsoft.com/en-us/azure/aks/best-practices-cost), [budget/alert behavior](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets).
-
-[Lifecycle](matchmaking.en.html) · [Data recovery](persistence.en.html) · [Security](security.en.html)
+Close your clients and Ctrl+C your local servers. No cluster termination or
+allocation is authorized. [Security exercise](security.en.html) ·
+[Next: Lab 08](cicd.en.html).

@@ -1,46 +1,53 @@
 ---
 layout: default
-title: "Game data, durable results and recovery"
+title: "DESIGN exercise — durable results"
 lang: en
 ---
 
-# Game data, durable results and recovery
+[한국어](persistence.html) · [Curriculum](development.en.html)
 
-[한국어](persistence.html) · [Handbook](development.en.html)
+# DESIGN exercise — durable results
 
-The server currently holds a match in memory. Results appear on screen, but there is no match history to query after a restart. A database and durable results are still future work.
+**Goal:** define a result write that survives retries and process loss.
+**Prerequisites:** [game rules](game-design.en.html), [matchmaking design](matchmaking.en.html).
+**Not implemented:** database, result API, migrations, backup or reconnect recovery.
+Current room/results exist only in process memory.
 
-## Different lifetimes need different treatment
+## Steps
 
-Positions and remaining time change frequently. Accounts, final results and audit records must outlive a match process. Showing results, logging them and reading them back from a database have different acceptance criteria.
+1. Play locally, note results, then stop your server. Restart: there is no durable
+   result lookup. Do not perform this destructive demonstration on shared/live
+   matches.
+2. Draft a record shape, not an implemented request:
 
-Restarting today's process loses match state. Additional replicas or containers do not automatically replicate or recover it.
+```json
+{
+  "matchId": "<server-issued-id>",
+  "schemaVersion": 1,
+  "completedAt": "<server-time>",
+  "results": [
+    {"playerId": "<authenticated-player-id>", "score": 0}
+  ]
+}
+```
 
-## Data categories
+3. Assign the **server**, not client-submitted scores, as result authority.
+   Choose an idempotency key (for example match ID), uniqueness constraint,
+   transactional write and conflict policy.
+4. Define the tests before selecting storage:
 
-| Data | Lifetime | Boundary to design |
-| --- | --- | --- |
-| Input/current positions | During a short match | Authority, expiry, reconnect policy |
-| Accounts/provider links | Across matches | Internal IDs, permissions, deletion/retention |
-| Final results | After a match | Match ID, players, scores/winners, rules version |
-| Operational events | Defined retention | Correlation, redaction, query permissions |
+| Exercise | Required future observation |
+| --- | --- |
+| Same write twice | One logical result |
+| Same ID, different scores | Explicit conflict, not silent overwrite |
+| Storage unavailable | Bounded retry and visible failure |
+| Crash after commit before acknowledgement | Safe retry |
+| Restore backup | Measured recovery/data-loss objectives |
 
-This is requirements classification, not an existing schema. PostgreSQL or another product has not been selected, provisioned or migrated by this article.
+## Expected result / cleanup
 
-## Applying a result exactly once
-
-A result might be stored just before its response is lost, prompting a retry. Match IDs need to identify that duplicate so a win is not counted twice. The same result should apply once; a different result with the same ID should surface a conflict.
-
-Use the chosen store's atomic mechanisms, such as transactions and uniqueness constraints, and authorize authoritative game servers—not submitted client scores. Define whether failed persistence must block retirement or match completion.
-
-## Recovery and privacy
-
-Test restored result queries, deduplication and permissions, not just backup configuration. Define RPO/RTO, retention/deletion and cost; avoid credentials or unnecessary personal data in logs.
-
-Leaderboards, history, rewards and payments depend on authoritative results and abuse policy. The prototype score UI does not implement them.
-
-Once implemented, this needs real writes/reads, single application of retries, conflict and concurrent-submission checks, failed writes, interrupted recovery and backup restoration. Persistence and recovery tests have not been run yet.
-
-Concept reference checked **2026-12-13**: [PostgreSQL transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html), not an adoption decision.
-
-[Server authority](game-server.en.html) · [Lobby](lobby-api.en.html) · [Operations/recovery](operations.en.html)
+A schema plus failure/recovery acceptance matrix. Specify privacy/retention,
+access controls, migrations and deletion rules. Best-effort WebSocket delivery
+and graceful drain do not prove durable persistence.
+Stop your local demonstration server; no database was created to delete.
+[Operations](operations.en.html) · [Return to curriculum](development.en.html).

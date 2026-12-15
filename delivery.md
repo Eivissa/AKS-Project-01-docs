@@ -1,53 +1,63 @@
 ---
 layout: default
-title: "컨테이너·이미지·CI/CD·클라이언트 배포"
+title: "Lab 05 — 내 PC의 Docker"
 lang: ko
 ---
 
-# 컨테이너·이미지·CI/CD·클라이언트 배포
+[English](delivery.en.html) · [전체 과정](development.html)
 
-[English](delivery.en.html) · [전체 가이드](development.html)
+# Lab 05 — 내 PC의 Docker
 
-게임을 Azure로 옮긴다고 모든 결과물을 한 번에 배포하는 것은 아니다. 서버 이미지, 플레이어가 받을 클라이언트, 지금 읽는 문서는 서로 다르게 만든다.
+**목표:** 로컬 컨테이너 구성을 검사하고 선택적으로 빌드·실행합니다.
+**준비물:** 권한 있는 소스, Lab 00, Docker CLI/Compose, 실행용 Linux 엔진.
+3000/7654 포트의 수동 서버를 중지하세요. 레지스트리 push·클라우드 빌드는 범위 밖입니다.
 
-현재 자동 실행 범위와 앞으로 연결할 단계는 [게임·인프라 CI/CD](cicd.html)에 따로 정리했다.
-이 글은 산출물·이미지·클라이언트 배포의 배경을 설명하고, 새 글은 실제 CI와 승인형 도입 계획을 구분한다.
+## 1. 컨테이너 시작 없이 렌더
 
-## 무엇을 배포하는가
+새 **소스 루트 PowerShell**에서 실행합니다.
 
-게임 서버와 로비는 Node.js 컨테이너로 실행한다. Godot는 별도 실행 파일로 내보내고, 브라우저 UI는 정적 파일로 빌드한다. 문서는 Jekyll로 만든다. 그래서 서버 이미지 빌드가 끝나도 플레이어에게 전달할 앱은 따로 준비해야 한다.
+```powershell
+docker compose version
+docker compose config --no-interpolate
+$env:GAME_JOIN_TOKEN = node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))"
+docker compose config --quiet
+```
 
-Docker 정의에서는 빌드와 런타임 단계를 나눴다. 개발 의존성을 정리하고 비루트 사용자로 실행하지만, 다단계 빌드만으로 최소 이미지나 취약점 없는 이미지가 되는 것은 아니다.
+첫 렌더는 표현식을 유지하고 `--quiet`는 생성 토큰을 출력하지 않고 실제 구성을
+검사합니다. **자격이 있는 상태에서 일반 `config`, `config --environment`,
+컨테이너 전체 검사 출력을 실행하지 않습니다.**
+서비스 2개와 loopback 공개 포트를 확인합니다. 컨테이너 wildcard 바인딩·운영 모드는
+여전히 실행 시 토큰이 필요합니다.
 
-## 소스에서 실행까지의 관문
+## 2. 선택형 로컬 빌드·실행
 
-| 단계 | 산출물 | 실제 확인 |
-| --- | --- | --- |
-| 검사·빌드 | 타입 검사·시험·컴파일 결과 | 실패가 파이프라인을 막는가 |
-| 이미지 빌드 | 레지스트리 이미지 | 올바른 소스·플랫폼·빌드 인자 |
-| 식별·검토 | 불변 digest, 검사 결과 | 태그가 바뀌어도 같은 대상을 추적 |
-| 배포 렌더링 | 환경별 매니페스트 | Secret·정책·배치·이미지 참조 |
-| 실제 시작 | Pull·Pod·Ready/Health | 권한·CSI·실행 사용자·경로 |
-| 기능 검증 | 승인된 경기·거절 시험 | 결과·제약·정리 기록 |
+빌드는 기본 이미지·npm 패키지·OS 갱신을 받으므로 망 분리 오프라인 빌드는 아닙니다.
+Linux 엔진이 없으면 한계를 기록하고 중단하세요. 유료 ACR 빌드로 임의 대체하지 않습니다.
 
-실제 작업에서는 로컬 Docker Linux 엔진을 쓸 수 없어 ACR 원격 빌드를 사용한 기록이 있다. 검토한 Git 스냅샷을 보냈기 때문에 작업 폴더의 미커밋 변경이 섞이지 않았다. 다만 원격 빌드 성공은 로컬 Docker 실행 성공과 다르고, 클라우드 빌드에는 비용과 권한 승인도 따른다.
+```powershell
+docker version
+docker compose build
+docker compose up -d
+docker compose ps
+Invoke-RestMethod 'http://127.0.0.1:3000/healthz'
+Invoke-RestMethod 'http://127.0.0.1:7654/healthz'
+```
 
-## CI 신원과 배포 신원
+로비·게임 실행과 `ok` 응답을 기대합니다. `deploy\docker\server.Dockerfile`에서
+빌드·런타임 단계의 `packages`, 운영 의존성, non-root `USER node`를 확인합니다.
+취약점 스캔·클러스터 pull 증거는 아닙니다.
 
-테스트, Azure 이미지 게시, 클러스터 배포와 공개 문서 동기화는 필요한 권한이 다르다. Azure OIDC 연동도 federation·대상·역할·환경 승인을 실제로 맞춰야 쓸 수 있다. 문서 게시용 키가 Azure를 관리할 이유는 없다.
+## 3. 정리 / 다음
 
-현재 어떤 workflow가 검사만 하는지, 이미지를 게시하거나 배포하는지도 나눠 봐야 한다. 외부 Action과 이미지 버전, 의존성 잠금, 비밀 출력 방지, 신뢰하지 않는 PR이 얻는 권한도 이때 살핀다.
+같은 소스 루트 셸에서 실행합니다.
 
-## 롤백은 예전 이미지를 고르는 것 이상이다
+```powershell
+docker compose down
+Remove-Item Env:GAME_JOIN_TOKEN
+```
 
-되돌릴 이미지의 digest뿐 아니라 설정과 Secret 버전, 호환되는 스키마도 알아야 한다. 진행 중 경기를 임의로 끊지 않고 승인된 빈 서버만 바꾸는 절차도 필요하다. 이미지 OS 스캔과 실제 롤백은 빌드와 별도 시험이며 이 글을 위해 새로 실행하지 않았다.
+공유 이미지·볼륨을 일괄 삭제하지 않습니다. Godot 내보내기·브라우저 HTTPS/WSS·이미지
+digest/스캔·AKS 롤아웃은 별도 산출물입니다. [다음: Lab 06 IaC](azure.html).
 
-## 사용자가 받는 클라이언트
-
-Godot는 대상 OS의 export template, 패키지와 서명, 설치·업데이트 경로를 준비하고 다른 PC에서 접속해 봐야 한다. 브라우저는 HTTPS 정적 호스팅과 WSS, 정확한 Origin을 확인한다. 어느 쪽이든 장기 토큰을 결과물에 넣지 않는다.
-
-파이프라인이 초록색인지 보는 것에서 멈추지 않고, 어떤 소스의 이미지가 실제로 Pull됐는지까지 연결해야 한다. 빌드까지 확인했으면 빌드까지, 경기까지 확인했으면 사용한 경로와 실패 시험까지 기록하는 편이 나중에 되짚기 쉽다.
-
-공식 자료 확인일 **2026-12-13**: [Docker 다단계 빌드](https://docs.docker.com/build/building/multi-stage/), [Godot 내보내기](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_projects.html).
-
-[Azure 배포 관문](azure.html) · [운영·롤백](operations.html) · [문서 파이프라인](publishing.html)
+공식 [Compose config](https://docs.docker.com/reference/cli/docker/compose/config/),
+확인일 **2026-12-15**.

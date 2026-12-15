@@ -1,121 +1,84 @@
 ---
 layout: default
-title: Azure 구성 여정
+title: "Lab 06 — Azure·AKS 오프라인 준비"
 lang: ko
 ---
 
-[English](azure.en.html) · [프로젝트 소개](index.html)
+[English](azure.en.html) · [전체 과정](development.html)
 
-# Azure 구성 여정
+# Lab 06 — Azure·AKS 오프라인 준비
 
-로컬에서 게임을 돌린 다음에는 Azure로 옮기는 일이 남았다. 이미지 하나를 올리는 작업으로 끝나지는 않았다. 노드와 레지스트리, 네트워크와 신원, 비밀을 읽는 경로가 먼저 맞아야 했다.
+**목표:** **클라우드 쓰기 없이** IaC 컴파일·매니페스트 렌더를 합니다.
+**준비물:** 권한 있는 소스, 설치된 Bicep CLI·kubectl.
+컴파일·렌더에는 Azure 계정·클러스터가 필요 없습니다.
+도구는 미리 설치하며 의존성 다운로드에는 인터넷이 필요할 수 있습니다.
 
-## 무엇을 바꿀지 정하는 것부터
+## 1. 템플릿 로컬 컴파일
 
-AI는 필요한 리소스와 의존성을 정리하고 명령과 결과를 해석하는 데 도움을 줬다.
-실제 변경은 구독·리전·비용과 범위를 확인하고 승인한 뒤에 진행했다.
-다음 단계의 설명을 요청하는 것과 그 단계의 리소스를 만드는 것은 나눠 다뤘다.
+**소스 루트 PowerShell**에서 표준 출력으로 생성 JSON 파일을 남기지 않습니다.
 
-작업은 게임, 이미지, 인프라, 접속, 비밀, Agones, 워크로드, 제한된 경기와 원격 TLS로 이어졌다.
-전부 끝난 순서표가 아니라 준비하고 확인할 항목들이다. 병렬로 준비할 수 있는 것도 있지만,
-ACR과 게시된 이미지가 있어야 실제 Pull을 확인할 수 있는 것처럼 선행 조건이 있었다.
+```powershell
+bicep --version
+bicep build .\infra\azure\main.bicep --stdout | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Bicep compilation failed' }
+bicep build .\infra\azure\vpn-private-access.bicep --stdout | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'VPN template compilation failed' }
+```
 
-## 1. 대상·비용·지원 범위를 먼저 고정한다
+종료 코드 0을 확인하고 경고도 검토합니다. 소스 도우미의 환경 전용 기본값을
+공개 예제에 복사하거나 기존 환경에 최초 생성 스크립트를 재사용하지 않습니다.
 
-먼저 구독·리전·권한·할당량·SKU와 노드 OS·아키텍처를 정하고 AKS와 Agones가 함께 지원하는
-조합을 확인한다. 운영자와 게임 사용자의 경로도 다르다. 시스템/게임 노드 풀, 네트워크 주소,
-이미지 저장소, 신원, 비밀과 로그를 나눠 설계해야 한다. 예산은 이때부터 보되, 견적은 시점과
-조건이 붙는 예상치이지 지출 상한은 아니다.
+## 2. 적용 없이 렌더
 
-기존 자원과 조직 정책은 읽기 전용으로 먼저 본다. 리소스 종류를 조회할 수 있어도 실제 용량과
-권한, 정책 허용과 로그인까지 확인된 것은 아니다.
+```powershell
+kubectl kustomize .\deploy\kubernetes\aks-lobby
+kubectl kustomize .\deploy\kubernetes\aks-policies
+kubectl kustomize .\deploy\agones-aks
+```
 
-## 2. IaC 검증과 what-if 후에 적용한다
+YAML 출력의 `REPLACE_WITH_...`는 의도된 자리표시자이며 **배포 가능한 값이 아닙니다**.
+로비·게임 namespace 분리, 이미지·Secret 메타데이터, 게임 TCP hostPort
+`7000-7099`(컨테이너 `7654`)를 확인합니다. 렌더는 API 스키마·생성 Pod admission·
+스케줄링·CSI·네트워크 검증이 아닙니다.
 
-Bicep 구문·린트·매개변수와 오프라인 시험을 확인한 다음 실제 대상의 what-if를 본다.
-예상하지 않은 삭제나 역할 확대, 기존 네트워크 변경이 있다면 적용 전에 멈춰야 한다.
-검토한 범위와 비용에 대해 별도로 승인한 뒤 적용하는 순서다.
+Go가 설치되어 있다면 선택적으로 실행합니다.
 
-문법과 what-if가 맞아도 실제 생성이나 데이터 접근에서 실패할 수 있다. 이미 만든 환경에는
-첫 생성 절차를 통째로 재실행하기보다 필요한 증분 변경만 다뤄야 한다.
+```powershell
+Push-Location .\tests\aks
+try { go test -count=1 ./... } finally { Pop-Location }
+```
 
-이 과정을 자동화할 때도 CI와 실제 적용은 나눈다. **2026-12-14에 정리한
-[인프라 CI/CD 도입 순서](cicd.html)**는 자격 없는 PR 검사부터 시작해
-변경 계획·사람 승인·증분 적용·사후 확인·drift 점검으로 이어지는 계획이다.
-기존 Bicep와 수동 적용 기록이 있다는 이유로 인프라 자동 배포가 완성됐다고 보지는 않는다.
+Go 모듈을 받을 수 있지만 실제 배포가 아닌 오프라인 fixture·렌더 검사입니다.
+후속 `Render-AksManifests.ps1`에는 승인된 불변 digest·identity·Secret 버전
+메타데이터가 필요합니다. 운영 입력을 임의 생성하지 않습니다.
 
-## 3. 기반과 사설 운영자 경로를 분리한다
+## 3. 중단 — 실제 조회·변경은 별도 승인
 
-기반 리소스를 만든 뒤에도 운영자 PC에서 제한된 Key Vault까지 가는 길이 필요했다.
-이 프로젝트에서는 별도 승인한 사설 연결, P2S VPN과 DNS Resolver 경로를 구성했다.
-공식 클라이언트에서 프로필을 가져오고 로그인하는 일은 사용자가 직접 했다.
+실제 조회 전에도 구독·tenant·리전·클러스터·접근·비용·범위를 확인하고 승인받습니다.
+그 후에만 권한 있는 운영자가 읽기 전용으로 확인할 수 있습니다.
 
-VPN 연결 뒤에도 도메인별 NRPT와 사설 DNS 응답, 라우팅, TLS, 실제 API 권한을 차례로 봐야 했다.
-공용 접근을 다시 열거나 정책을 우회하는 대신 원래 경로를 맞췄다. [DNS 문제 해결 글](troubleshooting.html)이 그때의 사례다.
+```powershell
+# Only in an already approved operator session/context.
+kubectl config current-context
+kubectl get nodes
+kubectl get gameservers -n multiplayer
+```
 
-## 4. 비밀과 이미지의 공급 경로를 만든다
+원시 출력을 공유하지 않습니다. 이 실습은 `apply`·배포 생성·ACR 빌드/push·할당·
+비밀 조회/쓰기·리소스 삭제 승인이 아닙니다.
+후속 변경은 증분 계획/what-if 검토 → 명시적 비용·변경 승인 → 게임 namespace보다
+정책 선행 → Agones·워크로드 → 실제 검증 → 승인된 정리 순서입니다.
+what-if는 별도 실제 계획 단계이며 오프라인 검증이 아닙니다.
 
-비밀은 출력·명령 인자·파일에 남기지 않고 생성·저장하며, 읽기 권한도 필요한 단일 비밀로 제한한다.
-Pod 신원과 CSI를 준비한 뒤 실제로 마운트되는지는 워크로드 실행 단계에서 확인한다.
+## 결과 / 정리
 
-이미지는 검토한 소스 스냅샷에서 빌드하고 불변 digest로 추적한다. 작업 기록에는 로컬 Linux 엔진을
-쓸 수 없어 승인된 ACR 원격 빌드를 사용한 과정이 있다. 로컬 Docker를 실행한 결과와는 다르다.
-[이미지 공급](delivery.html)과 [비밀 관리](security.html)에서 자세히 다뤘다.
+로컬 종료 코드·남은 자리표시자를 기록합니다. 클라우드 리소스를 만들지 않았으므로
+클라우드 정리 명령도 없습니다. 기존 리소스를 “실습 정리”로 삭제하지 않습니다.
+[다음: Lab 07](operations.html).
 
-## 5. Pod 정책을 먼저 적용하고 Agones를 설치한다
-
-chart·values·이미지를 고정하고 클러스터 호환성을 맞춘다. 시스템 컨트롤러와 게임 서버를
-어디에 놓을지, CSI 구성요소가 필요한 노드에서 실행되는지도 봐야 한다.
-
-Agones Dynamic hostPort는 기본 Pod 정책과 충돌하는 지점이었다. 전면 허용으로 풀지 않고,
-예외 namespace에 필요한 포트·비루트·권한 상승 금지 등의 보완 정책을 먼저 적용했다.
-정책 오류 때는 차단해야 하고, 과도한 hostNetwork나 root 예외도 피해야 한다.
-
-## 6. 워크로드를 적용하고 실제 Pod를 확인한다
-
-렌더링과 서버 측 dry-run 다음에는 실제 Pod가 필요하다. 이미지·Secret 버전·환경을 고정해
-승인 후 적용하고, 다음 항목을 각각 확인한다.
-
-- 로비와 게임 Pod의 실제 노드 풀·실행 사용자·루트 파일시스템·권한.
-- 이미지 Pull, CSI 마운트·동기화와 의도한 Secret 버전.
-- 로비 health, GameServer Ready/SDK Health와 이벤트.
-- 허용된 Pod와 위험한 변형의 정책 거절. 다른 구조 오류로 먼저 거절되면 목표 정책을 시험한 것으로 볼 수 없다.
-
-복제본이 여럿이어도 같은 노드에 모여 있다면 그 노드의 장애를 버틴다고 할 수는 없다.
-
-## 7. 할당·접속·경기를 제한된 시나리오로 검증한다
-
-경기는 한 번의 수동 할당과 loopback 전용 터널로 범위를 제한했다. 인터넷 공개 없이
-배포된 서버의 경로를 확인하기 위한 시험이었다. 토큰 누락과 오류는 실제 401 응답으로,
-정상 접속은 두 Godot 창이 같은 방과 경기를 보는지로 확인했다.
-
-당시 운영 기록에는 워크로드와 CSI, 터널의 health/401 응답, 서버의 경기 시작과 사용자의
-결과 화면 확인이 남아 있다. 다만 최종 점수·승자·종료와 정확한 경과 시간을 서버에서
-독립 계측한 결과는 아니다. 이 글도 그 기록을 정리한 것이며 경기를 다시 실행한 것은 아니다.
-
-한 경기만 허용하고 재경기를 제외한 범위라면 재경기까지 포함된 일반 자동 시험을 그대로
-쓸 수 없다. 끝난 뒤에는 만든 클라이언트와 터널을 정리한다. 서버는 자동 퇴역이 없으므로
-별도 승인한 빈 서버 절차가 필요하고, 경기 종료만으로 정리됐다고 볼 수는 없다.
-
-## 8. 원격 TLS와 전체 서비스는 다음 관문이다
-
-다음은 WSS, 인증서의 이름과 갱신, 평문 우회 차단이다. 브라우저는 HTTPS UI와 정확한
-Origin도 확인해야 한다. 앞의 터널 경기는 이 원격 경로를 시험한 것이 아니다.
-
-그 뒤에는 로그인·세션·일회성 티켓·자동 할당·결과 저장·경기 인지 종료와 부하·노드 장애·복구·비용이
-남아 있다. [운영 글](operations.html)에 이어 적었다.
-
-이 기록은 **2026-12-13** 코드·작업 기록과 공식 자료 기준이다. 실제 구독·리소스 이름·주소·권한·원본 로그는
-공개하지 않았다. 현재 클러스터를 조회한 기록은 아니므로 다시 실행할 때는 구독·명령·가격·상태를
-확인해야 한다. 문서 게시 파이프라인은 Azure를 변경하지 않으며 이 사이트의 HTTPS도 게임 WSS와는 별개다.
-
-## 공식 참고 자료
-
-- [AKS 소개](https://learn.microsoft.com/en-us/azure/aks/what-is-aks)
-- [Agones 공식 문서](https://agones.dev/site/docs/overview/)
-- [Azure VPN Client의 DNS·NRPT 설정](https://learn.microsoft.com/en-us/azure/vpn-gateway/azure-vpn-client-optional-configurations)
-- [Bicep what-if](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-what-if)
-- [AKS의 Key Vault CSI](https://learn.microsoft.com/en-us/azure/aks/csi-secrets-store-driver)
-- [GameServerAllocation](https://agones.dev/site/docs/reference/gameserverallocation/)
-
-[전체 구성요소](development.html) · [AI 협업 사례](ai-collaboration.html) · [공개 문서 WBS](wbs.html)
+공식 자료, **2026-12-15**:
+[Bicep build](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/bicep-cli#build),
+[AKS 빠른 시작](https://learn.microsoft.com/en-us/azure/aks/learn/quick-kubernetes-deploy-cli)
+(참고만 하고 배포 실행 금지),
+[Agones 예제](https://agones.dev/site/docs/getting-started/create-gameserver/)
+(해당 UDP 예제는 이 TCP WebSocket 게임이 아님).

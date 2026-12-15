@@ -1,47 +1,53 @@
 ---
 layout: default
-title: "Lobby API and service boundaries"
+title: "Lab 03 exercise — lobby HTTP API"
 lang: en
 ---
 
-# Lobby API and service boundaries
+[한국어](lobby-api.html) · [Curriculum](development.en.html)
 
-[한국어](lobby-api.html) · [Handbook](development.en.html)
+# Lab 03 exercise — lobby HTTP API
 
-A game lobby usually means choosing a room and waiting for other players. Here the API currently has only `GET /healthz`. Login and matching have not been attached yet.
+**Goal:** distinguish process/readiness probes from game services.
+**Prerequisites:** Lab 00 build, authorized source, free port 3000.
+The current lobby has **no login, player directory or matchmaking route**.
 
-## Why separate lobby and game servers?
+## Steps
 
-A game server repeatedly calculates one match. The lobby is where sessions, queues, room requests, allocation and admission will meet, without tying accounts and permanent results to a disposable match process.
+1. Start the lobby in a **source-root terminal**:
 
-For now, health and unknown-route responses provide a small HTTP service whose delivery path can be checked before adding the rest.
+```powershell
+$env:LOBBY_PORT = '3000'
+npm run start:lobby
+```
 
-## Current versus future
+2. In another source-root terminal:
 
-| Area | Today | Required extension |
-| --- | --- | --- |
-| Health | Health endpoint | Define readiness and dependency semantics |
-| Users | None | Provider verification, accounts, sessions |
-| Matching | None | Queue, cancellation, duplicates, exhaustion |
-| Allocation | No automatic API | Restricted backend permissions and result handling |
-| Admission credentials | No per-user issuance | Match-bound, expiring, single-use tickets |
+```powershell
+Invoke-RestMethod 'http://127.0.0.1:3000/livez'
+Invoke-RestMethod 'http://127.0.0.1:3000/healthz'
+curl.exe --silent --output NUL --write-out "%{http_code}" 'http://127.0.0.1:3000/matchmaking'
+```
 
-A future path is **validate session → queue/room request → allocate → issue ticket → connect**. This is not a list of callable current endpoints.
+Expect `ok` / `lobby-api` from both probes under default local settings, then
+`404`. A health response does not authenticate anyone or allocate a game.
+The lobby binds all interfaces; keep the development machine's inbound access
+restricted. This is not permission to expose the endpoint publicly.
 
-## Questions before adding APIs
+3. Trace endpoint ownership:
 
-Where are unauthenticated requests rejected? Can retries create duplicate rooms? Who releases capacity when cancellation races allocation? Provide stable failure categories without disclosing internal credentials, Kubernetes access or sensitive errors.
+```powershell
+Get-Content .\apps\lobby-api\src\index.ts
+Get-ChildItem .\packages\server-runtime\src
+```
 
-A requested room and a reserved GameServer are distinct. No ready capacity requires an explicit waiting/retry/failure policy, not HTTP 200 disguising failure.
+`/livez` is shared-runtime process liveness. `/healthz` is readiness, including
+TLS validity when opt-in reload is configured. Both use the same listener.
+The default listener is HTTP; optional paired PEM configuration selects HTTPS.
 
-## Security and operations
+## Result / cleanup
 
-Separate lobby, game Pod, operator and CI identities. Never give clients Kubernetes access. A health-only container does not need speculative future allocation privileges.
-
-More replicas do not automatically share an in-memory queue. Login and matchmaking require explicit state, concurrency, restart and consistency design.
-
-Current tests cover health and unknown routes. New features will need contract, authorization-rejection, duplicate/cancellation, exhaustion, concurrency, recovery and real-allocation checks.
-
-Reference: [Agones GameServerAllocation](https://agones.dev/site/docs/reference/gameserverallocation/), checked **2026-12-13**.
-
-[Identity/tickets](identity.en.html) · [Matching/allocation](matchmaking.en.html) · [Persistence](persistence.en.html)
+Record paths/statuses without secrets or environment dumps. Stop the foreground
+lobby with Ctrl+C. Do not invent executable `/login` or `/allocate` examples.
+[Identity design](identity.en.html) · [Matchmaking design](matchmaking.en.html) ·
+[Next: Lab 04](architecture.en.html).

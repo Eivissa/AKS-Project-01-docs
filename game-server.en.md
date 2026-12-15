@@ -1,56 +1,67 @@
 ---
 layout: default
-title: "Dedicated server and wire protocol"
+title: "Lab 01 — authoritative server"
 lang: en
 ---
 
-# Dedicated server and wire protocol
+[한국어](game-server.html) · [Curriculum](development.en.html)
 
-[한국어](game-server.html) · [Handbook](development.en.html)
+# Lab 01 — authoritative server
 
-For two clients to share a match, something must be the source of truth. Here it is the dedicated Node.js/TypeScript server.
+**Goal:** prove that clients request actions, not scores.
+**Prerequisites:** [Lab 00](local-development.en.html), authorized `lab-v1` source.
+Run commands in the **source root**.
 
-## Why authority stays on the server
+## Steps
 
-A modified client could submit any score it liked if the server accepted it. Instead, clients send directions and the server calculates positions, speed, boundaries, coin collection, scores, time and winners. This is why authority stays there, although that choice alone does not prevent every kind of cheating.
+1. Read the rules and transport independently:
 
-Rules, socket lifecycle and admission/send protection have separate responsibilities, enabling rule tests without real networking. The server owns each socket-to-player-ID binding.
-
-## Client messages
-
-The client currently sends these two message shapes, each as a separate message:
-
-```jsonl
-{"type":"start"}
-{"type":"input","x":1,"y":0}
+```powershell
+Get-Content .\apps\game-server\src\game.ts
+Get-Content .\apps\game-server\src\index.ts
+Get-Content .\apps\game-server\src\security.ts
 ```
 
-`start` has no extra fields. Both `input` axes must be finite numbers from -1 to 1. Adding IDs, positions or scores cannot override authority. Malformed JSON, binary messages and unexpected fields are rejected.
+`game.ts` owns positions, speed, bounds, coin collection, scores and time.
+`index.ts` owns sockets/IDs, messages and lifecycle; `security.ts` owns admission
+and send protection.
 
-The server sends `welcome` for identity, `room` for connected membership/capacity, `state` for match state and `error` for rejected requests. Protocol changes must align Godot and browser clients.
+2. Build and run focused regression cases:
 
-## Time and state
+```powershell
+npm run build
+node --test --test-name-pattern="match lasts exactly|server bounds movement|WebSocket start/input" tests\smoke.test.mjs
+```
 
-| Item | Current behavior | Interpretation |
-| --- | --- | --- |
-| Match | 60 seconds; 2–8 players | One room, not a scaled room service |
-| State broadcast | Every 50ms; target 20Hz | Not a latency/throughput guarantee |
-| Client input | Every 100ms; target 10Hz | Separate from rendering rate |
-| Stale directions | Expire after 300ms | Avoid indefinite movement after input loss |
-| Results | Freeze at end; reset for replay | Separate previous and new matches |
+Expect selected cases to pass: exactly 60 seconds by server clock, normalized
+movement, stale-input stop, invalid-command and late-join rejection. These are
+Node tests, not a live cluster check.
 
-The server normalizes diagonal movement. Mid-match joins are refused, departed players retain scores for results, and an empty room resets. Timer calculations and event-loop delivery are different; packets are not guaranteed to arrive exactly 50ms apart.
+3. Use [Lab 02](browser-client.en.html) for a two-player match. Observe both
+clients receiving the same scores/results. Try starting alone before the second
+client connects: two players are required.
 
-## Protection and errors
+## Protocol reference
 
-Current boundaries include 1KiB incoming messages, 30 messages per second per socket and a 64KiB outgoing-buffer boundary. Invalid commands and sustained overload are handled differently; slow consumers cannot grow server-side buffering indefinitely.
+Text JSON examples, **not PowerShell commands**; send only over an admitted socket:
 
-Origin and credentials are checked before upgrade. Diagnose policy rejection, capacity/match state and network failures separately. Shared-token limitations are covered in [security](security.en.html) and [identity](identity.en.html).
+```json
+{"type":"start"}
+```
 
-## Testing a match without waiting every time
+```json
+{"type":"input","x":0,"y":1}
+```
 
-Rule tests use virtual time to check just before and after the 60-second boundary, then replay. Real-socket tests cover messages and rejection. Separating them makes it easier to tell timing errors from transport errors. The [local guide](local-development.en.html) explains execution; load, remote latency, recovery and persistence need further work.
+Server messages are `welcome`, `room`, `state`, `error`. IDs come from the server,
+never client input. Input targets 10 Hz; snapshots target 20 Hz. Axes must be
+finite and within `[-1,1]`; input expires after 300 ms. Rate/payload/send-buffer
+limits still apply.
 
-References checked **2026-12-13**: [Godot WebSocket/TCP](https://docs.godotengine.org/en/4.7/tutorials/networking/websocket.html), [Node.js test runner](https://nodejs.org/api/test.html).
+## Result / cleanup
 
-[Godot](godot-client.en.html) · [Browser](browser-client.en.html) · [Testing](local-development.en.html)
+One process holds one in-memory room, up to 8 players. A disconnect retains that
+player's match score; everyone leaving resets the room. Results remain until
+replay. Default local replay is not Agones retirement. Tests clean their children;
+stop manual servers with Ctrl+C.
+[Rules exercise](game-design.en.html) · [Next: Lab 02](browser-client.en.html).

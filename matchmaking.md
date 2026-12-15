@@ -1,50 +1,58 @@
 ---
 layout: default
-title: "매칭·Agones 할당·경기 수명주기"
+title: "설계 연습 — 매치메이킹"
 lang: ko
 ---
 
-# 매칭·Agones 할당·경기 수명주기
+[English](matchmaking.en.html) · [전체 과정](development.html)
 
-[English](matchmaking.en.html) · [전체 가이드](development.html)
+# 설계 연습 — 매치메이킹
 
-같이 플레이할 사람을 찾는 것과 그 경기를 돌릴 서버를 구하는 것은 다른 일이다. Agones는 두 번째 일을 돕는다. 대기열이나 계정, 참가 티켓까지 대신 만들어 주지는 않는다.
+**목표:** 제한된 대기·인증이 있는 할당 흐름을 설계합니다.
+**준비물:** [인증 연습](identity.html), [아키텍처](architecture.html).
+큐·자동 매칭·로비 할당 API는 **미구현**입니다.
+수동 접속·SDK Ready/Health는 이 기능이 아닙니다.
 
-## 매칭과 할당은 다른 문제다
+## 순서
 
-매칭에서는 사람과 규칙을 묶고, 할당에서는 그 조건에 맞는 GameServer를 확보한다. 현재 게임은 서버 안의 한 방이고 자동 매칭 API는 없다. 제한된 개발 시험에서는 운영자가 승인된 서버를 수동 할당하는 경로를 사용한다.
+1. 인증 요청 → 로비/매치메이커 → Agones 할당 → 주소·제한된 티켓 →
+   게임 접속 검사의 책임을 그립니다.
+2. 권한 있는 소스 루트 PowerShell에서 예제를 **전송하지 않고** 읽습니다.
 
-## Agones 구성요소
+```powershell
+Get-Content .\deploy\agones\allocation.example.yaml
+Get-Content .\deploy\agones-aks-tls\allocation.example.yaml
+```
 
-| 요소 | 역할 | 주의할 해석 |
-| --- | --- | --- |
-| GameServer | 게임 프로세스를 관리하는 리소스 | 존재만으로 접속·경기 성공 아님 |
-| Fleet | 같은 템플릿의 서버 집합 | 방별 사용자 매칭 시스템 아님 |
-| GameServerAllocation | 조건에 맞는 서버를 원자적으로 확보 | 재요청·취소 처리는 우리 백엔드 책임 |
-| SDK Ready/Health | 서버 준비·헬스 보고 | 경기 종료·퇴역 구현과 별개 |
-| FleetAutoscaler | 준비 서버 용량 조절 | 설치·운영·부하 검증을 따로 확인 |
+소스 권한이 없으면 아래 계약으로 연습합니다. 예제에 `kubectl create`를 실행하지
+않습니다. 할당은 실제 상태를 바꾸고 준비 용량을 소비합니다.
+3. 상태·제한을 명세합니다.
 
-서버에는 SDK Ready/Health 호출이 있다. 경기 종료에 맞춰 자동 퇴역하거나 draining하는 부분은 아직 없다. `Allocated`라고 해서 실제로 몇 명이 접속했고 몇 경기가 진행 중인지까지 알 수 있는 것은 아니다.
+```text
+requested -> authenticated -> allocating -> allocated -> joined
+                    |              |
+                 rejected       timed-out -> bounded retry / cancel
+```
 
-## 한 경기의 미래 서비스 흐름
+4. 재시도 멱등성, 취소 담당자, 시간 제한, 준비 용량 부족, 할당 후 빈 서버 폐기를
+   정의합니다.
 
-1. 로비에서 로그인과 참가 정책을 확인하고 대기열 요청을 받는다.
-2. 조건에 맞는 상대를 묶고 서버를 요청한다.
-3. 용량 부족·API 실패·중복 요청을 처리한다.
-4. 사용자에게 해당 서버의 단기 티켓과 접속 정보를 준다.
-5. 서버에서 티켓을 소비하고 경기를 진행한다.
-6. 결과를 중복 반영 없이 저장·전달하고 정책에 따라 서버를 재사용하거나 종료한다.
+## 기대 결과
 
-앞으로 자동화할 흐름이다. 현재의 수동 할당 시험으로 이 전체가 완성되지는 않는다.
+| 실패 | 필요한 설계 결정 |
+| --- | --- |
+| 중복 요청 | 같은 경기 반환 또는 안전한 거절, 고아 할당 방지 |
+| Ready 용량 없음 | 제한된 대기·오류, 즉시 노드 제공 약속 금지 |
+| 할당 후 응답 유실 | 요청·경기 ID로 조정 |
+| 만료 티켓·다른 주소 | 안전하게 거절·해결 |
+| TLS-ready label 지연 | 접속 차단 유지, label은 원자적 제외가 아님 |
 
-## 확장과 종료에서 생기는 문제
+FleetAutoscaler는 준비 서버, Cluster Autoscaler는 노드 용량을 담당합니다.
+어느 것도 구현된 플레이어 큐가 아닙니다. 최소 할당 권한은 서버 측에 두고
+Godot·브라우저 빌드에는 포함하지 않습니다.
 
-Fleet 서버 수와 준비 버퍼, 실제 노드 용량은 서로 다르다. 서버를 늘려도 놓을 자리가 없으면 Pending이고, 노드를 늘려도 할당 정책이나 라우팅이 틀리면 접속할 수 없다.
+## 정리 / 다음
 
-반대로 줄일 때는 진행 중인 경기가 문제다. 새 할당과 입장을 막고 활성 경기와 접속자가 없는지 확인해야 한다. 현재 health에는 그 수치가 없고 신뢰할 수 있는 draining API도 없다. 빈 서버임을 알 수 없다면 임의 삭제를 진행하면 안 된다. PDB도 모든 강제 종료를 막아주지는 않는다.
-
-시험 기록은 리소스 수락에서 실제 Pod, SDK 준비, 할당 응답, 보호된 접속, 경기와 결과, 빈 서버 정리까지 이어져야 한다. 어디까지 됐는지 남겨야 자동 확장이나 무중단 운영처럼 아직 확인하지 않은 부분과 섞이지 않는다.
-
-공식 자료 확인일 **2026-12-13**: [할당 명세](https://agones.dev/site/docs/reference/gameserverallocation/), [스케줄링과 자동 확장](https://agones.dev/site/docs/advanced/scheduling-and-autoscaling/).
-
-[Azure 관문](azure.html) · [결과 저장](persistence.html) · [운영](operations.html)
+결과는 상태·실패 표이며 실행되는 매치메이커가 아닙니다.
+할당하지 않았으므로 실습 정리로 GameServer를 삭제하지 않습니다.
+[다음: 영속화 설계](persistence.html) · [실습으로](development.html).

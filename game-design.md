@@ -1,51 +1,75 @@
 ---
 layout: default
-title: "게임 기획·규칙·화면·에셋"
+title: "Lab 01 연습 — 게임 규칙"
 lang: ko
 ---
 
-# 게임 기획·규칙·화면·에셋
+[English](game-design.en.html) · [Lab 01](game-server.html)
 
-[English](game-design.en.html) · [전체 가이드](development.html)
+# Lab 01 연습 — 게임 규칙
 
-지금 게임에서 하는 일은 단순하다. 한 방에 모여 코인을 줍고, 60초 뒤 점수를 비교한다. 2–8명이 참가할 수 있고 동점이면 공동 승자가 나온다.
+**목표:** 게임을 바꾸지 않고 규칙을 관찰 가능한 검사로 만듭니다.
+**준비물:** 권한 있는 소스와 Lab 00 빌드. 수동 플레이에는
+[브라우저 클라이언트](browser-client.html) 2개가 필요합니다.
 
-## 먼저 플레이 가능한 한 바퀴를 만든다
+## 순서
 
-대기, 시작, 이동과 코인 획득, 결과, 재경기로 이어지는 한 바퀴가 게임의 뼈대다. 로그인 화면이나 화려한 에셋을 붙이기 전에 이 흐름이 두 화면에서 같아야 한다.
+1. `apps\game-server\src\game.ts`의 `Game.start`, `tick`, `leave`,
+   `snapshot`을 추적하고 검사 전에 결과를 예상합니다.
 
-규모가 작아도 정할 것은 있다. 누가 시작할 수 있는지, 경기 중 새 참가자를 받을지, 나간 사람의 점수는 남길지 같은 질문이다. 이런 규칙을 적어두면 서버와 화면, 테스트가 서로 다른 게임을 만들지 않게 된다.
+| 행동 | 기대 결과 |
+| --- | --- |
+| 혼자 시작 | 오류, 경기 미시작 |
+| 2–8명으로 시작 | 점수 초기화, 코인 12개, 60초 타이머 |
+| 대각선 이동 | 대각선 속도 이득 없음 |
+| 입력 전송 중단 | 오래된 입력 만료 후 이동 중단 |
+| 코인 도착 | 서버 점수 증가·코인 교체 |
+| 60초 도달 | 결과 고정, 최고점 동점자 모두 승자 |
+| 전원 이탈 | 방 초기화 |
 
-## 현재 규칙과 화면의 대응
+2. **소스 루트 PowerShell**에서 경계를 검사합니다.
 
-| 상태·규칙 | 사용자가 알아야 할 것 | 확인할 결과 |
-| --- | --- | --- |
-| 대기 | 연결 상태, 내 참가자, 정원 | 두 창의 같은 참가 목록 |
-| 시작 | 최소 2명, 경기 중 새 참가 불가 | 버튼 상태와 서버 거절이 일치 |
-| 이동·코인 | WASD/방향키, 서버 판정 | 대각선 과속·경계 이탈 없이 점수 반영 |
-| 결과 | 남은 시간, 점수, 승자·동점 | 두 창에서 같은 최종 결과 |
-| 연결 종료·재경기 | 연결 끊김 표시, 새 경기 초기화 | 종료자의 점수 유지와 재경기 점수 초기화 |
+```powershell
+npm run build --workspace @aks-game/game-server
+node --test --test-name-pattern="match lasts exactly|server bounds movement" tests\smoke.test.mjs
+```
 
-여기 적은 규칙과 수치는 현재 코드 기준이다.
+3. 같은 셸에서 아래 코드를 복사해 서버의 `Game`을 직접 실행합니다.
+   가상 시각만 진행하므로 60초를 기다리거나 서버 정책을 바꾸지 않습니다.
 
-## 프로토타입 표현과 실제 콘텐츠는 다르다
+```powershell
+@'
+import assert from "node:assert/strict";
+import { Game } from "./apps/game-server/dist/game.js";
 
-현재 화면은 단순한 도형과 UI 위주다. 캐릭터·애니메이션·음악·스토리·유료 상품까지 갖춘 상태는 아니다. 우선 네트워크와 판정이 이어지는지 볼 수 있는 정도로 만들었다.
+const game = new Game();
+game.join("lab-a");
+assert.match(game.start(0), /At least two/);
+game.join("lab-b");
+assert.equal(game.start(0), undefined);
+assert.equal(game.input("lab-a", 1, 0, 0), undefined);
+const moved = game.snapshot(100);
+assert.equal(moved.players[0].x, 78);
+assert.equal(game.input("lab-a", 2, 0, 100), "Movement axes must be finite numbers between -1 and 1.");
+assert.equal(game.snapshot(59999).phase, "playing");
+const result = game.snapshot(60000);
+assert.equal(result.phase, "results");
+assert.equal(result.remainingMs, 0);
+console.log({ xAfter100ms: moved.players[0].x, phaseAt60000ms: result.phase });
+'@ | node --input-type=module
+```
 
-앞으로 에셋을 넣을 때는 원본과 제작자, 라이선스, 수정·재배포 조건과 출처 표기를 함께 관리해야 한다. AI로 만든 이미지나 음악도 사용 권리를 살펴야 하는 것은 같다. 이번 문서 작업에서 새 에셋을 추가하지는 않았다.
+기대 출력: `xAfter100ms: 78`, `phaseAt60000ms: 'results'`.
+잘못된 입력을 거절하고 서버 시각 60,000ms에서만 결과로 바뀝니다.
+실제 소켓·Godot·클러스터 검증은 아닙니다.
 
-## UI·접근성·현지화
+4. 한 경기를 진행하고 양쪽 결과 화면을 비교한 뒤 **Play again**을 누릅니다.
+   점수·시간 초기화를 확인합니다. 연습 단축을 위해 경기 시간·정원·이탈 정책을
+   바꾸지 않습니다.
 
-내 캐릭터를 찾는 데 색상만 의존하면 구분하기 어려울 수 있다. 이름·테두리·텍스트를 함께 보고, 창 크기와 글꼴, 대비도 살펴야 한다. 입력창에 글을 쓰는 동안 캐릭터가 움직이지 않는지처럼 작은 포커스 처리도 플레이에 영향을 준다.
+## 결과 / 정리
 
-사이트는 한영으로 작성했지만 게임 UI 번역은 별개다. 키 재지정, 보조 기술 지원, 대상 기기별 접근성 평가도 남아 있다.
-
-## 규칙이 맞는 것과 플레이하기 좋은 것은 다르다
-
-AI는 빠진 화면 상태나 모호한 규칙을 정리하는 데 쓸 수 있다. 하지만 조작감이나 가독성은 직접 플레이하며 봐야 한다. 헤드리스 시험으로 점수와 상태가 맞는지 확인해도, 화면 배치나 음악이 어울리는지까지 알 수는 없다.
-
-두 화면에서 대기·경기·결과·재경기가 일치하는지, 포커스를 잃으면 이동이 멈추는지, 오류 뒤 다시 진행할 수 있는지부터 살핀다. 실제 배포 때는 에셋 권리와 대상 기기 성능, 내보낸 실행 파일의 설치·업데이트까지 확인할 범위가 넓어진다.
-
-공식 자료 확인일 **2026-12-13**: [Godot 에셋 가져오기](https://docs.godotengine.org/en/4.7/tutorials/assets_pipeline/import_process.html), [프로젝트 내보내기](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_projects.html).
-
-[서버의 규칙 구현](game-server.html) · [Godot 화면·입력](godot-client.html) · [클라이언트 배포](delivery.html)
+행동·예상·실제 결과 표를 남깁니다. UI 시간 차이는 규칙 변경 전에 서버 상태를
+확인하세요. 패킷 도착 시각은 서버 시계가 아닙니다.
+탭과 자신이 실행한 서버를 종료합니다. 결과 영속화·재접속 복구를 보장하지 않습니다.
+[다음: Lab 02](browser-client.html) · [영속화 설계](persistence.html).

@@ -1,7 +1,8 @@
-title: AKS Multiplayer Lab
-description: A small multiplayer game, from a local prototype to Azure operations.
+title: AKS Multiplayer Lab — lab-v1
+description: Concise bilingual follow-along game and infrastructure labs.
 url: https://eivissa.github.io
-baseurl: /AKS-Project-01-docs
+baseurl: /AKS-Project-01-docs/lab-v1
+lab_version: lab-v1
 markdown: kramdown
 exclude:
   - .github

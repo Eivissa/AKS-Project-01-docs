@@ -1,44 +1,43 @@
 ---
 layout: default
-title: Building a multiplayer game and Azure environment with AI
+title: "lab-v1: build a multiplayer lab"
 lang: en
 ---
 
 [한국어](index.html)
 
-# Building a multiplayer game and Azure environment with AI
+# lab-v1: build a multiplayer lab
 
-These are notes on building a small multiplayer game and running it on Azure.
-The work ranges from Godot and a Node.js server to VPN DNS, AKS deployment and
-this website, with an AI assistant helping along the way.
+Follow the numbered labs; keep `main` as the original edition.
+This site is documentation, **not a game endpoint or source distribution**.
+Reading and diagram exercises need no source access. Execution requires an
+authorized game-source checkout on branch `lab-v1`; the public docs repository
+does not contain `apps`, `deploy`, `infra` or source tests.
 
-The articles cover choices and sticking points as well as results. Game source
-and internal operational material remain private; the explanations here were
-written separately for publication.
+## Learning path
 
-## A 60-second coin game
+| Lab | Do this | Observable outcome |
+| --- | --- | --- |
+| 00 | [Local setup](local-development.en.html) | Build and test the source |
+| 01 | [Server](game-server.en.html) · [rules](game-design.en.html) | A server-authoritative 60-second match |
+| 02 | [Browser](browser-client.en.html) · [protocol](game-networking.en.html) | Two tabs share state |
+| 03 | [Godot](godot-client.en.html) · [lobby](lobby-api.en.html) | Native clients; separate health API |
+| 04 | [Architecture](architecture.en.html) · [interactive diagrams](architecture-diagrams.en.html) | Trace traffic and trust boundaries |
+| 05 | [Docker](delivery.en.html) | Render locally; optionally run containers |
+| 06 | [Azure IaC](azure.en.html) | Compile/render offline; stop at approval gate |
+| 07 | [Operations](operations.en.html) · [security](security.en.html) | Check health and rejection behavior |
+| 08 | [CI/CD](cicd.en.html) · [publication](publishing.en.html) | Separate checks from deployment |
 
-Two to eight players collect coins in a room during a 60-second match. Clients
-send movement directions; the server decides positions, coin collection, scores,
-match completion and winners. The Godot/GDScript game client and browser test
-client share a TCP WebSocket/JSON protocol.
+Use the [full curriculum](development.en.html) for design exercises and diagnostics.
 
-## Where to start
+## What exists / what does not
 
-- [Working with AI](ai-collaboration.en.html) tells the story behind the project.
-- For implementation details, choose a server or client article from the [component index](development.en.html).
-- [Game networking](game-networking.en.html) illustrates TCP/WSS layers, current messages and synchronization algorithms.
-- [The Azure journey](azure.en.html) follows the work after the local game.
-- [VPN, DNS and NRPT](troubleshooting.en.html) follows one connection problem through its separate causes.
-- [Documentation publishing](publishing.en.html) explains this site; the [public WBS](wbs.en.html) tracks the work.
+Node.js/TypeScript owns one in-memory room: 2–8 players, coins, scores and
+60-second matches. Godot 4.7/GDScript and the retained browser test client use
+TCP WebSocket/JSON, not UDP or Godot RPC. Lobby exposes health, not login.
+Account identity, automatic matchmaking and durable results are **design exercises**.
+Optional local TLS/draining code is not proof of remote WSS or production safety.
 
-## Still a work in progress
-
-The local match prototype and lobby health endpoint exist. User login, automatic
-matchmaking, durable results and production match lifecycle handling remain
-unfinished. Articles distinguish current code, recorded runs and future work.
-AI helped with development; this is not an implemented in-game generative AI system.
-
-This is a documentation site, not a game connection page. Its HTTPS is separate
-from game-server WSS. Records and references are dated **2026-12-13**;
-time or cost savings from AI were not measured.
+Source/reference review: **2026-12-15**. No Azure changes are authorized by these
+labs. Commands below are reader exercises, not a claim they ran on your machine.
+[Progress and acceptance](wbs.en.html).

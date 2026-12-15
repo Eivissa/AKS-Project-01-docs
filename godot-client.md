@@ -1,49 +1,63 @@
 ---
 layout: default
-title: "Godot 클라이언트·입력·렌더링"
+title: "Lab 03 — Godot 네이티브 클라이언트"
 lang: ko
 ---
 
-# Godot 클라이언트·입력·렌더링
+[English](godot-client.en.html) · [전체 과정](development.html)
 
-[English](godot-client.en.html) · [전체 가이드](development.html)
+# Lab 03 — Godot 네이티브 클라이언트
 
-클라이언트는 Godot 4.7과 GDScript로 만들었다. 실행 안내에서 사용하는 엔진은 4.7.2다. .NET 배포판으로 열어도 이 프로젝트의 언어는 GDScript이며 C# SDK는 필요하지 않다.
+**목표:** 기존 Node 서버에 GDScript 클라이언트 2개를 연결합니다.
+**준비물:** Lab 00, 권한 있는 소스, 공식 Godot **4.7** 엔진
+(소스 기준 4.7.2), 비어 있는 로컬 7654 포트.
+프로젝트는 `apps\godot-client\project.godot`, 씬은 `main.tscn`입니다.
+C#/.NET SDK는 필요 없습니다. Lab 00 게임 서버를 먼저 닫고 브라우저 소스는 유지합니다.
 
-## 엔진은 화면과 입력을 담당한다
+## 순서
 
-Godot가 맡는 부분은 연결·대기·경기·결과 화면과 WASD/방향키 입력이다. 최종 위치와 점수는 서버에서 받아 그린다. 화면에서 먼저 움직였다고 서버의 위치를 바꾸는 구조는 아니다.
+1. 새 **소스 루트 PowerShell**에서 설치된 콘솔 실행 파일을 선택하고
+   출력하지 않는 임시 자격을 생성합니다.
 
-기존 Node.js 서버에 맞춰 `WebSocketPeer`와 JSON으로 연결했다. Godot 고수준 멀티플레이 RPC를 사용한 것은 아니다. 따로 남겨둔 브라우저 테스트 UI도 Godot의 웹 내보내기 결과물이 아니다.
+```powershell
+$Godot = (Read-Host 'Full path to official Godot 4.7 console executable')
+& $Godot --version
+$project = Join-Path (Get-Location).Path 'apps\godot-client'
+$env:GAME_HOST = '127.0.0.1'
+$env:GAME_PORT = '7654'
+$env:AGONES_ENABLED = 'false'
+$env:GAME_SERVER_URL = 'ws://127.0.0.1:7654/'
+$env:GAME_JOIN_TOKEN = node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))"
+npm run build --workspace @aks-game/game-server
+$game = Start-Process node -ArgumentList 'apps\game-server\dist\index.js' -PassThru
+```
 
-## 씬과 스크립트의 경계
+2. `listening`을 기다린 후 **같은 셸**에서 상태 확인·클라이언트 실행을 합니다.
+   실행 시 토큰이 환경으로 상속됩니다.
 
-| 역할 | 현재 구성 | 바꿀 때 확인할 것 |
-| --- | --- | --- |
-| 화면 조립·버튼·경기 상태 | 메인 씬과 스크립트 | 접속/시작/결과/재경기 상태 |
-| 통신 | 연결 스크립트 | poll, 열린 상태, 패킷·종료·오류 |
-| 경기장 | 렌더링·방향 입력 스크립트 | 서버 좌표, 포커스, 입력 정지 |
-| 통합 시험 | 엔진에서 실행하는 시험 스크립트 | 실제 독립 프로세스 두 개의 결과 |
+```powershell
+Invoke-RestMethod 'http://127.0.0.1:7654/healthz'
+$first = Start-Process $Godot -ArgumentList @('--path', "`"$project`"") -PassThru
+$second = Start-Process $Godot -ArgumentList @('--path', "`"$project`"") -PassThru
+```
 
-주소와 토큰은 실행 시 받는다. 씬에 토큰을 넣어두면 편할 수는 있지만, 내보낸 게임에도 그 값이 따라갈 수 있어서 소스와 리소스에는 보관하지 않는다.
+3. 두 창에서 접속·경기 시작 후 경기장을 클릭해 WASD/방향키로 이동합니다.
+   60초 후 양쪽 점수·승자를 비교하고 재경기를 확인합니다.
 
-## 연결의 한 바퀴
+## 기대 결과 / 정리
 
-1. 주소와 토큰을 검사한다. 원격의 평문 `ws://`는 거절하고 인증서를 확인하는 WSS를 사용한다.
-2. 네이티브 연결에서는 `Authorization: Bearer ...`를 핸드셰이크 헤더에 넣는다.
-3. 매 프레임 소켓을 poll하며 연결 중·열림·종료 상태를 화면에 반영한다.
-4. 텍스트 패킷을 파싱하고 필드·수치·참가자 수를 검사한 뒤 그린다.
-5. 방향을 목표 10Hz로 보내고, 포커스를 잃으면 0 방향을 보낸다.
-6. 종료나 오류가 나면 이유를 표시하고 재접속할 수 있게 한다.
+`WebSocketPeer`가 실행 시 Authorization과 JSON을 사용합니다. Godot RPC가 아닙니다.
+네이티브는 loopback에서도 토큰이 필요하며 공유 시험 토큰은 로그인이 아닙니다.
+원격 주소는 인증서를 검증하는 WSS여야 합니다.
+두 창을 닫고 같은 셸에서 정리합니다.
 
-수신 패킷에는 16KiB 경계가 있고 바이너리와 잘못된 상태를 거절한다. 송신 대기도 제한한다. 서버에서 온 값이라도 파싱 성공만으로 화면에 넣지는 않는 셈이다.
+```powershell
+Stop-Process -Id $game.Id
+Remove-Item Env:GAME_JOIN_TOKEN,Env:GAME_SERVER_URL
+```
 
-## 에디터에서 실행한 다음에는
-
-`npm run test:godot`은 엔진 프로세스 두 개를 띄워 토큰 거절, 경기, 결과 일치와 재경기를 확인하도록 작성했다. Node 시험만으로는 이 경로를 확인할 수 없다. 엔진 경로를 포함한 실행 방법은 [로컬 안내](local-development.html)에 있다.
-
-헤드리스 시험이 통과해도 화면 배치와 글꼴, 조작감은 직접 봐야 한다. 배포하려면 대상 플랫폼으로 내보낸 파일을 다른 PC에서 실행하고, 런타임 토큰 전달·인증서·재접속까지 확인해야 한다. 웹 내보내기, 스토어 배포, 서명과 자동 업데이트는 아직 이 범위에 포함되지 않는다.
-
-공식 자료 확인일 **2026-12-13**: [Godot 4.7 WebSocket](https://docs.godotengine.org/en/4.7/tutorials/networking/websocket.html), [내보내기](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_projects.html).
-
-[서버 규약](game-server.html) · [브라우저와의 차이](browser-client.html) · [배포](delivery.html)
+선택형 엔진 통합 검사: `$env:GODOT_EXECUTABLE = $Godot` 설정 후
+`npm run test:godot`을 실행합니다(OpenSSL 3.x, 약 4분 이상, `npm test`와 별도).
+실행하지 않은 엔진·내보내기·원격 검증을 통과로 기록하지 않습니다.
+[Godot 4.7 공식 자료](https://docs.godotengine.org/en/4.7/classes/class_websocketpeer.html),
+확인일 **2026-12-15**. [다음: 로비](lobby-api.html).

@@ -1,62 +1,56 @@
 ---
 layout: default
-title: 구성요소별 상세 가이드
+title: "lab-v1 전체 과정"
 lang: ko
 ---
 
-[English](development.en.html) · [프로젝트 소개](index.html)
+[English](development.en.html) · [시작](index.html)
 
-# 구성요소별 상세 가이드
+# lab-v1 전체 과정
 
-게임 코드부터 Azure 운영까지 한 글에 담기에는 다루는 것이 많아 주제별로 나눴다.
-처음부터 읽어도 되고, 지금 궁금한 부분부터 골라도 된다.
-[AI와 작업한 이야기](ai-collaboration.html)는 이 글들 사이의 배경에 해당한다.
+**목표:** 소스 검사·로컬 실행·실제 인프라 검증을 구분하며 게임부터 배포 준비까지
+진행합니다. 준비물은 Windows/PowerShell, Node **>=22.15.0**, 실행 실습을 위한
+게임 소스 접근 권한입니다. 공개 문서만으로 그림·설계 연습은 가능합니다.
 
-구조부터 보고 싶다면 [아키텍처 그림](architecture-diagrams.html)에서 시작해도 된다.
-서버·클라이언트의 프로토콜 차이와 예측·보간 같은 동기화 기법은 [게임 통신](game-networking.html)에 그림과 함께 정리했다.
-현재 자동 검증 범위와 승인형 배포 계획부터 보고 싶다면 [게임·인프라 CI/CD](cicd.html)로 이동하면 된다.
+## 번호순 실습
 
-## 1. 게임을 설계하고 두 화면에서 실행하기
+1. **00** [로컬 개발](local-development.html): 설치·타입 검사·테스트.
+2. **01** [게임 서버](game-server.html)·[게임 설계](game-design.html):
+   클라이언트 변경 전에 서버 판정을 확인합니다.
+3. **02** [브라우저](browser-client.html)·[게임 통신](game-networking.html):
+   직접 플레이하고 메시지를 관찰합니다.
+4. **03** [Godot](godot-client.html)·[로비 API](lobby-api.html):
+   네이티브 토큰 접속과 HTTP 상태 경로를 구분합니다.
+5. **04** [아키텍처](architecture.html)·[그림 연습](architecture-diagrams.html):
+   현재·계획 경로를 나눕니다.
+6. **05** [배포 산출물](delivery.html): 로컬 Docker 구성·빌드·실행.
+7. **06** [Azure](azure.html): 오프라인 IaC·렌더 후 승인 관문.
+8. **07** [운영](operations.html)·[보안](security.html):
+   생존·준비·접속·경기 보호를 확인합니다.
+9. **08** [CI/CD](cicd.html)·[문서 발행](publishing.html):
+   자동화를 확인하고 두 판의 내용을 섞지 않고 검증합니다.
 
-| 순서 | 개별 페이지 | 배우는 내용 |
-| --- | --- | --- |
-| 1 | [기획·규칙·화면·에셋](game-design.html) | 플레이 루프, 상태별 UI, 에셋 권리·접근성·현지화 |
-| 2 | [아키텍처와 현재 상태](architecture.html) | 책임·데이터 흐름·구현과 목표 |
-| 3 | [전용 서버·통신 규약](game-server.html) | 서버 판정, 메시지, 시간, 입력·자원 제한 |
-| 4 | [Godot 클라이언트](godot-client.html) | 씬·GDScript·입력·렌더링·연결 |
-| 5 | [브라우저 테스트 UI](browser-client.html) | Canvas, 헤더 차이, Origin, 원격 UI |
-| 6 | [Windows 실행·시험](local-development.html) | 설치, 두 탭, 실제 엔진, 시험별 증명 범위 |
+## 설계·참고 연습
 
-## 2. 게임에서 서비스로 확장하기
+- [인증](identity.html): 계정·세션·티켓 계약 — **미구현**.
+- [매치메이킹](matchmaking.html): 할당·재시도 계약 — **미구현**.
+- [영속화](persistence.html): 멱등 결과 저장 계약 — **미구현**.
+- [문제 해결](troubleshooting.html): 프로세스·TCP·DNS·TLS·권한 분리.
+- [AI 협업](ai-collaboration.html): 증거에 근거한 변경 검토.
+- [WBS](wbs.html): 공개 작업 이력과 발행 완료 기준.
 
-| 순서 | 개별 페이지 | 배우는 내용 |
-| --- | --- | --- |
-| 7 | [로비 API](lobby-api.html) | 현재 health와 미래 HTTP 서비스의 경계 |
-| 8 | [인증·세션·참가 티켓](identity.html) | 사용자·운영자·CI 신원, 만료·일회성 소비 |
-| 9 | [매칭·할당·수명주기](matchmaking.html) | Fleet, Ready/Allocated, 용량·퇴역·draining |
-| 10 | [게임 데이터·결과 저장](persistence.html) | 메모리와 영구 데이터, 멱등성, 백업·복구 |
-| 11 | [접속 보호·비밀·TLS](security.html) | Origin, 토큰, CSI, WSS, Pod·hostPort 경계 |
+## 증거 확인점
 
-여기에는 아직 만들지 않은 기능의 설계도 있다. 현재 로비는 health만 제공하고,
-공유 토큰은 계정이나 일회성 티켓이 아니다. 경기 결과도 메모리에만 남는다.
+공개 문서 체크아웃이 아닌 권한 있는 **게임 소스 루트**에서 실행합니다.
 
-## 3. Azure에 구성하고 운영하기
+```powershell
+git branch --show-current
+node --version
+npm run typecheck
+npm test
+```
 
-| 순서 | 개별 페이지 | 배우는 내용 |
-| --- | --- | --- |
-| 12 | [컨테이너·이미지·CI/CD](delivery.html) | 소스 스냅샷, digest, 권한, 스캔·롤백, 클라이언트 배포 |
-| 13 | [Azure·AKS 단계별 관문](azure.html) | 승인, IaC, 네트워크·ID, Agones, 실제 경기의 검증 순서 |
-| 14 | [VPN·DNS·NRPT 문제 해결](troubleshooting.html) | 사설 경로·이름 해석·TLS·권한을 분리하는 사례 |
-| 15 | [관측·장애·유지보수·비용](operations.html) | 로그의 한계, 경기 보호, 알림, 철거·복구 |
-| 16 | [문서 작성·자동 게시](publishing.html) | 공개 전용 폴더, 최소 권한 미러, Pages, WBS |
-| 17 | [게임·인프라 CI/CD](cicd.html) | 현재 Job·검증 경계, 실제 클라이언트 CI, 승인형 인프라 변경·사후 확인 |
-
-## 기록을 읽을 때
-
-내용은 **2026-12-13**의 코드와 작업 기록 기준이다. 이미 구현한 것과 당시 실행한 것,
-앞으로 만들 것을 나눠 적었고 참고한 공식 자료는 각 글 끝에 연결했다.
-CI/CD 안내와 이 목차의 관련 연결은 **2026-12-14**에 보완했다.
-여러 글이 있다고 상용 게임의 기능을 모두 갖췄다는 뜻은 아니다.
-
-실행 명령 중에는 비공개 게임 원본이 필요한 것도 있다. 이 문서 저장소만으로 게임을 실행할 수는 없다.
-각 글을 고치고 게시한 기록은 [공개 WBS](wbs.html)에서 볼 수 있다.
+`lab-v1`, 지원 Node, 검사 통과를 확인합니다. 과거 결과를 빌리지 말고 실제 실패를
+기록하세요. Godot·Docker·원격 WSS·AKS는 각각 별도 검증입니다.
+정리: 자신이 실행한 실습 프로세스만 중지하고 각 실습의 정리 절차를 따릅니다.
+[Lab 00 시작](local-development.html).

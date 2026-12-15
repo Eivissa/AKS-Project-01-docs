@@ -1,67 +1,52 @@
 ---
 layout: default
-title: "Architecture and implementation status"
+title: "Lab 04 — trace the architecture"
 lang: en
 ---
 
-# Architecture and implementation status
+[한국어](architecture.html) · [Curriculum](development.en.html)
 
-[한국어](architecture.html) · [Handbook](development.en.html)
+# Lab 04 — trace the architecture
 
-The [zoomable architecture diagrams](architecture-diagrams.en.html) bring the overview, game traffic and Azure placement together on one page.
+**Goal:** map a move to its owner and separate current code from proposed services.
+**Prerequisites:** [Labs 01–03](development.en.html). Public-doc readers can use
+the [interactive diagrams](architecture-diagrams.en.html) without source.
 
-Even one disappearing coin involves several pieces: a client sends a direction, the server calculates movement and collection, and the clients draw the result. The code is divided around that flow.
+## Steps
 
-## Separate responsibilities, not just folders
+1. Trace the implemented path: browser/Godot → TCP WebSocket JSON →
+   admission/socket ID → `Game.input` → `Game.tick` → state snapshot → rendering.
+2. In an authorized **source-root PowerShell**, locate each boundary:
 
-One server process currently owns one in-memory room. The aim was to connect one match before tackling multiple regions or rooms. Rules, login, presentation and infrastructure have separate jobs so changing one does not unnecessarily entangle the others.
-
-```text
-Godot / browser
-    | WebSocket + JSON: start, movement direction
-    v
-Dedicated game server
-    | authoritative positions, coins, scores, time, winners
-    +--------------------------------------------------> clients
-
-Lobby HTTP API: health endpoint today
-    ... future: session -> matchmaking -> allocation -> join ticket
-
-Azure: infrastructure + registry + AKS/Agones + secret delivery
+```powershell
+Get-ChildItem .\apps -Directory
+Select-String -Path .\apps\game-server\src\index.ts -Pattern 'game.input|game.snapshot|playerId'
+Select-String -Path .\apps\game-server\src\game.ts -Pattern 'input\(|tick\(|snapshot\('
 ```
 
-The dotted lobby path is still to be connected. Today's lobby has health only, and operator allocation is different from automatic user matching.
+3. Mark the diagram's login → matchmaking → allocation → join ticket → durable
+   result arrows as **DESIGN**, not currently callable services.
+4. On the [diagram page](architecture-diagrams.en.html), follow one player path
+   and one operator path. Explain why VPN management access does not provide
+   remote game WSS.
 
-## Ownership
+## Expected result
 
-| Component | Owns | Does not establish |
-| --- | --- | --- |
-| Clients | Input, rendering, connection/error UI | Final positions, scores or winners |
-| Game rules | Movement, coins, clock, phase transitions | Socket ownership or Azure permissions |
-| Transport | Socket-bound player identity and messaging | Trust in client-submitted IDs |
-| Admission protection | Origin, credentials, size/rate/buffer limits | Implemented accounts or single-use tickets |
-| Lobby | HTTP health today | Login, user DB or matchmaking |
-| Platform | Placement, images, readiness/health, secret delivery | Correct game results |
+| Boundary | Current responsibility / limit |
+| --- | --- |
+| Clients | Render snapshots and send directions; no authoritative scores |
+| Game server | One volatile room, 2–8 players, 60 seconds |
+| Lobby | HTTP health, not accounts or allocation |
+| Agones integration | SDK Ready/Health; optional allocation guard/drain, not a matchmaker |
+| Infrastructure | Reviewed templates/relationships, not live-state evidence |
 
-## A match, end to end
+Default replay reuses the process. Optional drain requires explicit enablement,
+has bounded waits, and does not guarantee delivery, durable results or survival
+of node failure. PodDisruptionBudget alone does not protect every active match.
+General HTTP Ingress/Pod policy does not prove a node hostPort is secured.
 
-1. Admission checks path, Origin, credentials, capacity and match state.
-2. The server generates an ID and binds it to the socket.
-3. A start request begins a match with at least two players.
-4. The server validates directions and computes movement and coin collection.
-5. Both clients render authoritative snapshots.
-6. At 60 seconds, results freeze. Replay starts fresh state.
+## Cleanup / next
 
-This flow does not write a database or call an external login provider. `GET /healthz` indicates readiness; it is not a match/player-count API.
-
-## What is connected so far
-
-Authority, both clients, input/admission limits and in-memory matches exist in code. Records cover Azure infrastructure, VPN/DNS, image builds and Agones installation. Workloads, CSI and restricted match records are discussed in the [Azure article](azure.en.html). This article was not a fresh cluster query.
-
-Accounts, sessions, single-use tickets, automatic matching, durable results and match-aware draining remain unfinished. That is why product capabilities and implemented project features are kept separate.
-
-The recurring design question is who owns a value. Server scoring would be undermined if another route accepted client-submitted scores. A protocol change therefore needs a look at the rules, transport and both clients. Performance and recovery still need measurements beyond this diagram.
-
-External references checked **2026-12-13**: [Agones allocation](https://agones.dev/site/docs/reference/gameserverallocation/), [Godot WebSocket](https://docs.godotengine.org/en/4.7/tutorials/networking/websocket.html).
-
-[Game design](game-design.en.html) → [Server authority](game-server.en.html) → [Allocation/lifecycle](matchmaking.en.html)
+This read-only exercise creates no resources. Keep a short boundary table, not
+private operational logs. [Diagram exercises](architecture-diagrams.en.html) ·
+[Next: Lab 05](delivery.en.html).
