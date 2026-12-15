@@ -63,11 +63,13 @@ jobs:
         run: |
           test -f _site/index.html
           test -f _lab-site/index.html
-          mkdir _site/lab-v1
-          cp -a _lab-site/. _site/lab-v1/
+          mkdir _combined-site
+          cp -R _site/. _combined-site/
+          mkdir _combined-site/lab-v1
+          cp -R _lab-site/. _combined-site/lab-v1/
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
         with:
-          path: ./_site
+          path: ./_combined-site
   deploy:
     needs: build
     runs-on: ubuntu-latest
