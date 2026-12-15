@@ -7,6 +7,7 @@ Godot을 고른 이유부터 VPN의 DNS 문제, AI에게 도움을 받은 방식
 이곳은 게임 원본이 아니라 문서 사이트를 자동으로 게시하는 저장소다.
 
 - [문서 사이트](https://eivissa.github.io/AKS-Project-01-docs/)
+- [lab-v1: 단계별 실습](https://eivissa.github.io/AKS-Project-01-docs/lab-v1/)
 - [AI와 어떻게 협업했는가](https://eivissa.github.io/AKS-Project-01-docs/ai-collaboration.html)
 - [구성요소별 상세 가이드](https://eivissa.github.io/AKS-Project-01-docs/development.html)
 - [확대 가능한 아키텍처 그림](https://eivissa.github.io/AKS-Project-01-docs/architecture-diagrams.html)

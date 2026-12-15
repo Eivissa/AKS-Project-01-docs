@@ -23,6 +23,18 @@ HTTPS documentation website
 
 Game source and private Git history stay out of that path. The [GitHub-provided address](https://eivissa.github.io/AKS-Project-01-docs/) also meant there was no need to buy a domain.
 
+## main and lab-v1
+
+The original articles stay on [main](https://eivissa.github.io/AKS-Project-01-docs/).
+The concise [lab-v1 edition](https://eivissa.github.io/AKS-Project-01-docs/lab-v1/index.en.html)
+adds a step-by-step learning path. Edit each source branch's `public-docs`;
+publication synchronizes only those public files to its matching public branch.
+Every Pages run builds both branches and publishes one combined site, with
+`lab-v1` under `/lab-v1/`. Both branches must exist and permit Pages deployment.
+
+Code blocks have copy buttons. Diagrams support zoom, mouse grab-to-pan,
+touch swipes and keyboard scrolling. Clipboard failures are shown explicitly.
+
 ## Editing an article
 
 1. Define scope, acceptance and ownership in the [WBS](wbs.en.html).
@@ -65,7 +77,7 @@ Source deletions propagate. Destination `.git` is retained; unchanged content cr
 
 ## Permissions and key rotation
 
-The workflow reads source and uses a write deploy key restricted to one destination. Secrets are not used in PR runs; repository/default-branch guards and serialized publishing constrain execution. Azure credentials are unnecessary.
+The workflow reads source and uses a write deploy key restricted to one destination. Secrets are not used in PR runs; repository and `main`/`lab-v1` branch guards and serialized publishing constrain execution. Azure credentials are unnecessary.
 
 Rotate through a new scoped key → destination public-key registration → source Actions secret replacement → approved verified publication → old-key revocation. Keep private keys out of files/issues/logs and clean temporary material. Missing-key failures must surface.
 
@@ -77,6 +89,6 @@ Check boundary validation, destination checkout, push, Jekyll, Pages and actual 
 
 Pages eligibility and private-source Actions quotas/overages still need separate checks. Documentation HTTPS does not host the game or provide WSS. Likewise, publishing an issue form is different from testing an actual signed-in submission.
 
-References checked **2026-12-13**: [Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages), [deploy keys](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys), [Mermaid CLI](https://github.com/mermaid-js/mermaid-cli).
+References checked **2026-12-15**: [Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages), [deploy keys](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys), [Mermaid CLI](https://github.com/mermaid-js/mermaid-cli).
 
 [WBS](wbs.en.html) · [AI interactions](ai-collaboration.en.html) · [Delivery targets](delivery.en.html)

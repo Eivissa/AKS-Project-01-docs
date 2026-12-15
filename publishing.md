@@ -23,6 +23,17 @@ HTTPS 문서 사이트
 
 게임 코드나 비공개 Git 이력은 이 경로로 보내지 않는다. 주소는 [GitHub 기본 도메인](https://eivissa.github.io/AKS-Project-01-docs/)을 사용하므로 별도 도메인을 살 필요도 없었다.
 
+## main과 lab-v1
+
+기존 글은 [main](https://eivissa.github.io/AKS-Project-01-docs/)에 유지하고,
+간결한 [lab-v1 실습판](https://eivissa.github.io/AKS-Project-01-docs/lab-v1/)을 별도로 제공합니다.
+버전별 원본 브랜치의 `public-docs`를 수정하면 공개 파일만 동명 공개 브랜치로 동기화합니다.
+Pages는 매번 두 브랜치를 함께 빌드해 `lab-v1`을 `/lab-v1/`에 담은 하나의 사이트로 배포합니다.
+두 공개 브랜치가 모두 있어야 하며 Pages 환경에서 양쪽 배포를 허용해야 합니다.
+
+코드 블록에는 복사 버튼을 제공합니다. 그림은 확대·축소, 손바닥 커서로 끌기,
+터치 스와이프와 키보드 스크롤을 지원합니다. 클립보드 복사 실패는 안내로 표시합니다.
+
 ## 글 한 편을 고칠 때
 
 1. [문서 WBS](wbs.html)에 범위와 완료 기준, 담당자를 적는다.
@@ -65,7 +76,7 @@ Ubuntu의 AppArmor와 충돌하는 다운로드 Chrome 대신 Ubuntu 24.04 러�
 
 ## 권한과 키 교체
 
-원본은 읽기 권한으로 받아오고 공개 대상에는 저장소 하나에만 쓰는 deploy key를 사용한다. PR에서 비밀을 쓰지 않으며 기본 브랜치와 저장소 조건을 확인하고 게시 실행도 직렬화한다. 이 흐름에는 Azure 자격이 필요 없다.
+원본은 읽기 권한으로 받아오고 공개 대상에는 저장소 하나에만 쓰는 deploy key를 사용한다. PR에서 비밀을 쓰지 않으며 `main`/`lab-v1` 브랜치와 저장소 조건을 확인하고 게시 실행도 직렬화한다. 이 흐름에는 Azure 자격이 필요 없다.
 
 키를 바꿀 때는 새 전용 키를 만들고 대상에 공개 키를 등록한 뒤 원본 Actions secret을 교체한다. 게시가 되는 것을 확인하고 이전 키를 폐기한다. 개인 키를 이슈나 로그에 남기지 않고 임시 자료도 정리해야 한다. 키가 없어서 게시하지 못했을 때도 성공한 것처럼 끝나서는 안 된다.
 
@@ -77,6 +88,6 @@ Ubuntu의 AppArmor와 충돌하는 다운로드 Chrome 대신 Ubuntu 24.04 러�
 
 Pages의 플랜별 조건과 원본 Actions의 사용량·한도·초과 비용은 따로 봐야 한다. 이곳의 HTTPS는 문서용이며 게임 서버나 WSS를 제공하지 않는다. Issue 양식 파일을 게시한 것과 로그인한 사용자가 실제로 제출해 본 것도 별도 확인이다.
 
-공식 자료 확인일 **2026-12-13**: [Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages), [deploy key 관리](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys), [Mermaid CLI](https://github.com/mermaid-js/mermaid-cli).
+공식 자료 확인일 **2026-12-15**: [Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages), [deploy key 관리](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys), [Mermaid CLI](https://github.com/mermaid-js/mermaid-cli).
 
 [공개 WBS](wbs.html) · [AI 상호 작용](ai-collaboration.html) · [배포 대상 구분](delivery.html)
