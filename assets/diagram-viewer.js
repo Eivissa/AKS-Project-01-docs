@@ -9,6 +9,7 @@ for (const figure of document.querySelectorAll("[data-diagram]")) {
   const output = controls.querySelector("output");
   let scale = 1;
   let fitted = false;
+  let drag = null;
 
   function update(next, preserveCenter = true) {
     const x = (viewport.scrollLeft + viewport.clientWidth / 2) / scale;
@@ -42,6 +43,34 @@ for (const figure of document.querySelectorAll("[data-diagram]")) {
   for (const button of controls.querySelectorAll("button")) {
     button.addEventListener("click", () => action(button.dataset.zoom));
   }
+  viewport.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "mouse" || event.button !== 0 || drag) return;
+    if (event.clientX >= viewport.getBoundingClientRect().left + viewport.clientWidth
+      || event.clientY >= viewport.getBoundingClientRect().top + viewport.clientHeight) return;
+    event.preventDefault();
+    viewport.focus({ preventScroll: true });
+    viewport.setPointerCapture(event.pointerId);
+    drag = {
+      id: event.pointerId, x: event.clientX, y: event.clientY,
+      left: viewport.scrollLeft, top: viewport.scrollTop,
+    };
+    viewport.classList.add("is-dragging");
+  });
+  viewport.addEventListener("pointermove", (event) => {
+    if (event.pointerId !== drag?.id) return;
+    viewport.scrollLeft = drag.left - (event.clientX - drag.x);
+    viewport.scrollTop = drag.top - (event.clientY - drag.y);
+  });
+  function stopDrag(event) {
+    if (event.pointerId !== drag?.id) return;
+    drag = null;
+    viewport.classList.remove("is-dragging");
+    if (viewport.hasPointerCapture(event.pointerId)) viewport.releasePointerCapture(event.pointerId);
+  }
+  viewport.addEventListener("pointerup", stopDrag);
+  viewport.addEventListener("pointercancel", stopDrag);
+  viewport.addEventListener("lostpointercapture", stopDrag);
+  image.addEventListener("dragstart", (event) => event.preventDefault());
   viewport.addEventListener("keydown", (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.target !== viewport) return;
     const name = { "+": "in", "=": "in", "-": "out", "0": "fit" }[event.key];

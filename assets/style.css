@@ -16,6 +16,10 @@ h1, h2, h3 { line-height: 1.35; }
 h2 { margin-top: 2rem; }
 pre { padding: 1rem; overflow-x: auto; background: #e5ecf6; border-radius: .5rem; }
 code { font-family: ui-monospace, Consolas, monospace; }
+.code-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+.code-tools button { min-height: 44px; padding: .4rem .7rem; font: inherit; color: inherit; background: transparent; border: 1px solid #7890ae; border-radius: .4rem; cursor: pointer; }
+.code-tools + pre, .code-tools + .highlight { margin-top: .3rem; }
+.version-nav { padding: .5rem 0; font-size: .9rem; }
 table { display: block; overflow-x: auto; border-collapse: collapse; }
 th, td { padding: .65rem; border: 1px solid #b7c5d9; text-align: left; }
 blockquote { border-left: .25rem solid #075ab5; margin-left: 0; padding-left: 1rem; }
@@ -29,8 +33,9 @@ footer { border-top: 1px solid #b7c5d9; padding-top: 1rem; font-size: .9rem; }
 .diagram-controls button { min-height: 44px; padding: .4rem .7rem; font: inherit; color: inherit; background: transparent; border: 1px solid #7890ae; border-radius: .4rem; cursor: pointer; }
 .diagram-controls button:disabled { opacity: .5; cursor: default; }
 .diagram-controls output { min-width: 3.5rem; text-align: center; font-variant-numeric: tabular-nums; }
-.diagram-viewport { max-height: 70vh; overflow: auto; scrollbar-gutter: stable; overscroll-behavior: contain; background: #fff; color-scheme: light; }
-.diagram-viewport img { display: block; max-width: none; height: auto; }
+.diagram-viewport { max-height: 70vh; overflow: auto; scrollbar-gutter: stable; overscroll-behavior: contain; background: #fff; color-scheme: light; cursor: grab; }
+.diagram-viewport.is-dragging { cursor: grabbing; }
+.diagram-viewport img { display: block; max-width: none; height: auto; user-select: none; }
 .architecture-diagram figcaption { padding: .65rem .85rem; font-size: .9rem; }
 .diagram-status:not(:empty) { padding: .75rem; border-top: 1px solid #b7c5d9; }
 .diagram-status:empty { margin: 0; }
