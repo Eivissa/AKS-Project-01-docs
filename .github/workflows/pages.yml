@@ -2,7 +2,7 @@ name: Deploy documentation to Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, lab-v1]
   workflow_dispatch:
 
 permissions:
@@ -23,6 +23,13 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          ref: main
+          path: docs-main
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: lab-v1
+          path: docs-lab-v1
           persist-credentials: false
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -30,16 +37,34 @@ jobs:
           node-version: "24"
       - name: Check runner-provided sandboxed Chrome
         run: /usr/bin/google-chrome --version
-      - name: Install locked diagram build dependencies
-        run: npm ci
+      - name: Install locked diagram build dependencies for both versions
+        run: |
+          npm ci --prefix docs-main
+          npm ci --prefix docs-lab-v1
       - name: Install Korean diagram fonts
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
-      - name: Render Mermaid sources without modifying them
-        run: npm run build:diagrams
+      - name: Render both versions without modifying their sources
+        run: |
+          npm run build:diagrams --prefix docs-main
+          npm run build:diagrams --prefix docs-lab-v1
+      - name: Set independent site paths
+        run: |
+          printf '\nbaseurl: /AKS-Project-01-docs\n' >> docs-main/_rendered/_config.yml
+          printf '\nbaseurl: /AKS-Project-01-docs/lab-v1\n' >> docs-lab-v1/_rendered/_config.yml
       - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697
         with:
-          source: ./_rendered
+          source: ./docs-main/_rendered
           destination: ./_site
+      - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697
+        with:
+          source: ./docs-lab-v1/_rendered
+          destination: ./_lab-site
+      - name: Assemble both versions into one Pages artifact
+        run: |
+          test -f _site/index.html
+          test -f _lab-site/index.html
+          mkdir _site/lab-v1
+          cp -a _lab-site/. _site/lab-v1/
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
         with:
           path: ./_site

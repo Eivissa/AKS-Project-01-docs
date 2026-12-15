@@ -13,8 +13,8 @@ const escape = (text) => text.replace(/[&<>"']/g, (char) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 })[char]);
 const labels = {
-  ko: { zoomIn: "확대", zoomOut: "축소", fit: "화면에 맞추기", reset: "100%", open: "크게 보기 · 새 탭", controls: "그림 배율", viewport: "그림 보기", hint: "그림 안에서 좌우·위아래로 스크롤할 수 있다. Tab으로 그림에 이동한 뒤 + / − 키로 확대·축소하고 0으로 화면에 맞출 수 있다.", error: "그림을 불러오지 못했습니다. 새로고침하거나 크게 보기 링크를 확인해 주세요." },
-  en: { zoomIn: "Zoom in", zoomOut: "Zoom out", fit: "Fit width", reset: "100%", open: "Open large · new tab", controls: "Diagram zoom", viewport: "Diagram viewport", hint: "Scroll inside the diagram in either direction. Tab to the diagram, use + / − to zoom and 0 to fit its width.", error: "The diagram could not load. Reload the page or check the open-large link." },
+  ko: { zoomIn: "확대", zoomOut: "축소", fit: "화면에 맞추기", reset: "100%", open: "크게 보기 · 새 탭", controls: "그림 배율", viewport: "그림 보기", hint: "손바닥 커서로 그림을 클릭한 채 끌어 이동하세요. 터치는 스와이프, 키보드는 Tab 후 방향키·+ / −·0을 사용하세요.", error: "그림을 불러오지 못했습니다. 새로고침하거나 크게 보기 링크를 확인해 주세요." },
+  en: { zoomIn: "Zoom in", zoomOut: "Zoom out", fit: "Fit width", reset: "100%", open: "Open large · new tab", controls: "Diagram zoom", viewport: "Diagram viewport", hint: "Grab and drag to pan. On touch, swipe; on keyboard, Tab to the diagram and use arrows, + / − and 0.", error: "The diagram could not load. Reload the page or check the open-large link." },
 };
 
 function figure(src, version, title, width, height, lang) {
