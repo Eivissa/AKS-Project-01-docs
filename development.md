@@ -25,6 +25,8 @@ lang: ko
    현재·계획 경로를 나눕니다.
 6. **05** [배포 산출물](delivery.html): 로컬 Docker 구성·빌드·실행.
 7. **06** [Azure](azure.html): 오프라인 IaC·렌더 후 승인 관문.
+   - **06-T** [Terraform](terraform.html): 신규 환경용 대안, 별도 소스 준비·mock 검사.
+     기존 Bicep 환경에 두 도구를 함께 적용하지 않습니다.
 8. **07** [운영](operations.html)·[보안](security.html):
    생존·준비·접속·경기 보호를 확인합니다.
 9. **08** [CI/CD](cicd.html)·[문서 발행](publishing.html):
@@ -52,5 +54,6 @@ npm test
 
 `lab-v1`, 지원 Node, 검사 통과를 확인합니다. 과거 결과를 빌리지 말고 실제 실패를
 기록하세요. Godot·Docker·원격 WSS·AKS는 각각 별도 검증입니다.
+Terraform 추가분은 소스 `lab-v1`에 아직 없으므로 Lab 06-T에서 별도 소스 준비를 확인합니다.
 정리: 자신이 실행한 실습 프로세스만 중지하고 각 실습의 정리 절차를 따릅니다.
 [Lab 00 시작](local-development.html).

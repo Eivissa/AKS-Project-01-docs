@@ -14,6 +14,9 @@ lang: ko
 게임 소스 체크아웃의 `lab-v1` 브랜치가 필요합니다. 공개 문서 저장소에는
 `apps`, `deploy`, `infra`, 소스 테스트가 없습니다.
 
+**Terraform 추가 실습(2026-12-17)**은 별도 검토 소스가 필요하며 소스 `lab-v1`에
+아직 포함되지 않았습니다. [Lab 06-T의 준비물](terraform.html)을 먼저 확인하세요.
+
 ## 학습 경로
 
 | Lab | 할 일 | 확인할 결과 |
@@ -25,6 +28,7 @@ lang: ko
 | 04 | [아키텍처](architecture.html) · [대화형 그림](architecture-diagrams.html) | 통신·신뢰 경계 추적 |
 | 05 | [Docker](delivery.html) | 로컬 구성 렌더·선택형 컨테이너 실행 |
 | 06 | [Azure IaC](azure.html) | 오프라인 컴파일·렌더 후 승인 관문에서 중단 |
+| 06-T | [Terraform 신규 환경](terraform.html) | backend 없는 검사·mock 계획 10개, 실제 배포 전 중단 |
 | 07 | [운영](operations.html) · [보안](security.html) | 상태·접속 거절 확인 |
 | 08 | [CI/CD](cicd.html) · [문서 발행](publishing.html) | 검사와 배포 분리 |
 

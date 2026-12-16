@@ -13,6 +13,12 @@ lang: en
 Compilation/rendering needs no Azure account or cluster. Tools must already be
 installed; dependency downloads may require Internet.
 
+**Added 2026-12-17:** the steps below use the existing Bicep path.
+[Lab 06-T](terraform.en.html) covers Terraform for a separate new environment:
+prepare source → backend-disabled checks → mock plans → deployment approval gate.
+It does not migrate Bicep resources. Manifest rendering and app-delivery gates
+below remain separate even when choosing Terraform.
+
 ## 1. Compile templates locally
 
 In **source-root PowerShell**, stdout avoids generated JSON files:

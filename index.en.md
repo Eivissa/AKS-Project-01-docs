@@ -14,6 +14,9 @@ Reading and diagram exercises need no source access. Execution requires an
 authorized game-source checkout on branch `lab-v1`; the public docs repository
 does not contain `apps`, `deploy`, `infra` or source tests.
 
+**The Terraform addendum (2026-12-17)** requires separately reviewed source not
+yet in source `lab-v1`. Check [Lab 06-T prerequisites](terraform.en.html) first.
+
 ## Learning path
 
 | Lab | Do this | Observable outcome |
@@ -25,6 +28,7 @@ does not contain `apps`, `deploy`, `infra` or source tests.
 | 04 | [Architecture](architecture.en.html) · [interactive diagrams](architecture-diagrams.en.html) | Trace traffic and trust boundaries |
 | 05 | [Docker](delivery.en.html) | Render locally; optionally run containers |
 | 06 | [Azure IaC](azure.en.html) | Compile/render offline; stop at approval gate |
+| 06-T | [Terraform new environment](terraform.en.html) | Backend-disabled checks and ten mock plans; stop before live deployment |
 | 07 | [Operations](operations.en.html) · [security](security.en.html) | Check health and rejection behavior |
 | 08 | [CI/CD](cicd.en.html) · [publication](publishing.en.html) | Separate checks from deployment |
 

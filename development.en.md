@@ -26,6 +26,8 @@ access for executable labs. Public-doc-only readers can follow diagrams/design.
    [diagram exercises](architecture-diagrams.en.html): trace actual vs planned.
 6. **05** [Delivery](delivery.en.html): local Docker configuration/build/run.
 7. **06** [Azure](azure.en.html): offline IaC/rendering, then approval gates.
+   - **06-T** [Terraform](terraform.en.html): new-environment alternative with
+     separate source preparation and mock checks. Do not jointly apply both tools to existing Bicep resources.
 8. **07** [Operations](operations.en.html) and [security](security.en.html):
    liveness, readiness, admission and match protection.
 9. **08** [CI/CD](cicd.en.html) and [publishing](publishing.en.html):
@@ -54,4 +56,5 @@ npm test
 Expect `lab-v1`, supported Node and passing checks. Record actual failures instead
 of borrowing past results. Godot, Docker, remote WSS and AKS each need separate
 validation. Cleanup: stop only your lab processes; follow each lab's cleanup.
+The Terraform addition is not yet in source `lab-v1`; follow Lab 06-T's separate source prerequisite.
 [Begin Lab 00](local-development.en.html).

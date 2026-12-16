@@ -19,6 +19,10 @@ lang: ko
 언어 쌍 실습 재작성, main 보존, `/lab-v1` 발행, 브랜치별 발행·링크·Copy·
 대화형 그림 검증입니다. **최신 상태와 실제 게시 증거는 연결된 이슈에서 확인합니다.**
 
+추가 **DOC-17 — [Terraform 실습](https://github.com/Eivissa/AKS-Project-01-docs/issues/18)**:
+한영 Lab 06-T·메뉴/과정 연결, 공개 경계·mock 결과 확인, lab-v1 실제 게시와
+main 보존을 검증합니다. 실제 Azure 배포는 범위 밖입니다.
+
 1. 독자 결과·범위·완료 조건을 이슈에 정의합니다.
 2. 언어 쌍과 공개 경계를 확인합니다.
 3. 실제 검사에 시각·결과·남은 한계를 기록합니다.
@@ -52,6 +56,8 @@ Next: <owner and action>
 | DOC-12 | [Azure 아이콘·접근](https://github.com/Eivissa/AKS-Project-01-docs/issues/13) |
 | DOC-13 | [프로토콜·동기화](https://github.com/Eivissa/AKS-Project-01-docs/issues/14) |
 | DOC-14 | [CI/CD 관문](https://github.com/Eivissa/AKS-Project-01-docs/issues/15) |
+| DOC-16 | [main Terraform 안내](https://github.com/Eivissa/AKS-Project-01-docs/issues/17) |
+| DOC-17 | [lab-v1 Terraform 실습](https://github.com/Eivissa/AKS-Project-01-docs/issues/18) |
 
 ## 결과 / 정리
 

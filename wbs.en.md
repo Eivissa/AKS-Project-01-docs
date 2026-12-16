@@ -21,6 +21,10 @@ rewrite paired labs; preserve main; publish `/lab-v1`; verify branch-aware
 publication, links, Copy and interactive diagrams. **The linked issue holds the
 current status and actual publication evidence.**
 
+Addendum **DOC-17 — [Terraform lab](https://github.com/Eivissa/AKS-Project-01-docs/issues/18)**:
+verify bilingual Lab 06-T and menu/curriculum links, public boundaries, mock
+evidence, live lab-v1 publication and main preservation. Live Azure deployment is out of scope.
+
 1. Define reader outcome, scope and acceptance in the issue.
 2. Keep paired files aligned and inspect disclosure boundaries.
 3. Record actual checks with time, result and remaining limitations:
@@ -55,6 +59,8 @@ Next: <owner and action>
 | DOC-12 | [Azure icons/access](https://github.com/Eivissa/AKS-Project-01-docs/issues/13) |
 | DOC-13 | [Protocols/synchronization](https://github.com/Eivissa/AKS-Project-01-docs/issues/14) |
 | DOC-14 | [CI/CD gates](https://github.com/Eivissa/AKS-Project-01-docs/issues/15) |
+| DOC-16 | [Main Terraform guide](https://github.com/Eivissa/AKS-Project-01-docs/issues/17) |
+| DOC-17 | [lab-v1 Terraform practice](https://github.com/Eivissa/AKS-Project-01-docs/issues/18) |
 
 ## Result / cleanup
 

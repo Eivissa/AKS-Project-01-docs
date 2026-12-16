@@ -46,6 +46,10 @@ node scripts\publish-docs.mjs --check
 Expect passing policy/boundary checks. These do not contact Azure to certify an
 image or publish anything.
 
+**Terraform checks added 2026-12-17:** [Lab 06-T](terraform.en.html)'s local helper
+runs fmt, backend-disabled init, validate and ten mock plans. This is a separate
+source addition, not an automatically connected `ci.yml` job or executed Azure plan/apply.
+
 ## Deployment planning exercise
 
 Write a release gate list: reviewed source → immutable image digest + actual scan

@@ -45,6 +45,10 @@ node scripts\publish-docs.mjs --check
 
 정책·경계 검사가 통과해야 합니다. Azure에 접속해 이미지를 인증하거나 발행하지 않습니다.
 
+**Terraform 추가 검사(2026-12-17):** [Lab 06-T](terraform.html)의 로컬 도우미는
+fmt·backend 없는 init·validate·mock 계획 10개를 검사합니다. 별도 소스 변경분이며,
+기존 `ci.yml`에 자동 연결되거나 실제 Azure plan/apply가 실행됐다는 뜻은 아닙니다.
+
 ## 배포 계획 연습
 
 검토 소스 → 불변 이미지 digest·실제 스캔 → 오프라인 렌더 → 승인된 실제 계획 →
