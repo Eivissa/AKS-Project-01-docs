@@ -28,6 +28,7 @@ TCP WebSocket/JSON 규약으로 연결된다.
 - 구현이 궁금하면 [구성요소별 목차](development.html)에서 서버나 클라이언트 글을 골라도 된다.
 - [게임 통신](game-networking.html)은 TCP·WSS의 관계, 실제 메시지 흐름과 동기화 알고리즘을 그림으로 설명한다.
 - [Azure 구성 여정](azure.html)은 로컬 게임 다음에 필요했던 작업을 따라간다.
+- [Terraform 배포 경로](terraform.html)는 별도 신규 환경의 구성·로컬 검사·승인 관문을 정리한다. 기존 Bicep 환경 이관이나 실제 적용 완료가 아니다.
 - [VPN·DNS·NRPT](troubleshooting.html)에는 연결 문제 하나를 어떻게 나눠 봤는지 적었다.
 - 이 사이트 자체의 구조는 [문서 자동 게시](publishing.html), 작업 현황은 [공개 WBS](wbs.html)에 있다.
 

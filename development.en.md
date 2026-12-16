@@ -52,6 +52,7 @@ are in memory.
 | 15 | [Observability, incidents, maintenance and cost](operations.en.html) | Log limits, match protection, alerts, teardown/recovery |
 | 16 | [Documentation and automatic publication](publishing.en.html) | Curated source, least-privilege mirroring, Pages, WBS |
 | 17 | [Game and infrastructure CI/CD](cicd.en.html) | Current jobs/evidence boundaries, real-client CI, approved infrastructure changes and acceptance |
+| 18 | [Terraform new environment](terraform.en.html) | Separate deployment configuration, mock-plan checks, state protection and migration boundary |
 
 ## Reading the record
 
@@ -59,6 +60,7 @@ The articles use code and work records from **2026-12-13**, distinguishing
 implemented behavior, recorded runs and future work. References are linked at
 the end of each article. This is not a complete commercial-game feature set.
 The CI/CD guide and its handbook links were added on **2026-12-14**.
+The Terraform path reflects a local configuration addition checked **2026-12-17**, not a completed apply.
 
 Some commands need access to the private game source; this documentation
 repository alone cannot run it. Article updates and publication checks are

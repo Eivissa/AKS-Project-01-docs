@@ -34,6 +34,7 @@ the source of truth for current status**.
 | DOC-13 | [Game protocols, synchronization algorithms and network diagrams](https://github.com/Eivissa/AKS-Project-01-docs/issues/14) |
 | DOC-14 | [Current game/infrastructure CI/CD and approval-gated adoption](https://github.com/Eivissa/AKS-Project-01-docs/issues/15) |
 | DOC-15 | [lab-v1 hands-on curriculum and versioned publication](https://github.com/Eivissa/AKS-Project-01-docs/issues/16) |
+| DOC-16 | [Publish the Terraform deployment path in the main documentation](https://github.com/Eivissa/AKS-Project-01-docs/issues/17) |
 
 The [handbook](development.en.html) and [AI collaboration story](ai-collaboration.en.html)
 connect these topics. Listing a task does not complete it; consult issues for

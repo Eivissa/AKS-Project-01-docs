@@ -34,6 +34,13 @@ metadata lookup does not prove capacity, effective authorization, policy or logi
 
 ## 2. Validate IaC and what-if before applying
 
+**Added 2026-12-17:** a separate [Terraform new-environment path](terraform.en.html)
+covers AzAPI-based AKS/ACR, private Vault/P2S/DNS, monitoring and ten mock-plan cases.
+At this check it is a local working change, not migration or replacement of Bicep infrastructure.
+Backend-disabled init, validate and mock tests precede separately approved live
+planning, full-plan review and approval of the exact saved plan for apply.
+No live Azure plan/apply was performed. The steps below describe the existing Bicep path.
+
 Check Bicep syntax/lint, parameters and offline tests, then review what-if against
 the actual scope. Stop for unexpected deletion, privilege expansion or network
 changes. Apply only after separate scope/cost approval.

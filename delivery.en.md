@@ -35,6 +35,11 @@ An operational record used **ACR remote build from a reviewed Git snapshot** whe
 
 ## Separate CI identities
 
+The added [Terraform path](terraform.en.html), checked 2026-12-17, prepares foundation
+resources for a new environment. Local configuration and mock checks are not Bicep
+migration or automatic deployment. State backend, live planning, cost/apply approval
+and game image/workload delivery remain separate gates.
+
 Test CI, Azure image publication, cluster deployment and public-doc mirroring have different permissions. Designing OIDC is not proof of configured federation, audiences, roles or environment approvals. A documentation deploy key does not administer Azure.
 
 A check workflow does not imply automated image publication, scanning, deployment or rollback. Review Action/image versions, dependency locks, secret redaction and untrusted-PR boundaries.

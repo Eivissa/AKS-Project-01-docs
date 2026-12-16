@@ -32,6 +32,7 @@ lang: ko
 | DOC-13 | [게임 통신 프로토콜·동기화 알고리즘과 네트워크 그림](https://github.com/Eivissa/AKS-Project-01-docs/issues/14) |
 | DOC-14 | [게임·인프라 CI/CD 현재 상태와 승인형 도입 가이드](https://github.com/Eivissa/AKS-Project-01-docs/issues/15) |
 | DOC-15 | [lab-v1 단계별 실습 문서와 버전별 게시](https://github.com/Eivissa/AKS-Project-01-docs/issues/16) |
+| DOC-16 | [Terraform 배포 경로의 공개 메인 문서 반영](https://github.com/Eivissa/AKS-Project-01-docs/issues/17) |
 
 [전체 가이드](development.html)와 [AI 협업 사례](ai-collaboration.html)가 각 주제를 연결합니다.
 표의 존재만으로 완료를 뜻하지 않으며, 실제 검토·게시 증거와 최신 상태는 이슈에서 확인합니다.

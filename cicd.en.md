@@ -163,6 +163,13 @@ old-image rollback on failure is not safe. See
 
 ## 4. Infrastructure: automate checks, gate application
 
+**Terraform update, 2026-12-17:** the [separate new-environment configuration](terraform.en.html)
+adds a local `Test-Terraform.ps1` helper and ten mock-plan cases.
+The helper's fmt, backend-disabled init, validate and tests passed in this task.
+At the check the Terraform configuration is a local working change, not an
+automatically connected PR job or executed live plan/apply. The approval flow
+below and protected state remain necessary.
+
 The recommended sequence is:
 
 **Credential-free PR CI → trusted change plan → human approval → scoped
